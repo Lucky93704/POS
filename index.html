@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nawab Kurta - Shop Management</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAkf0lEQVR42s2bd5wc1bHvv+d098SdzUkbFFcZCUlISGQJyxLIZJNzvDhhYxsDxjYX23D98DUYHAjG2NjmYvwQYMCYZAECAQIJhCKrsFpptSutNs/O7qTuPvX+6FlJtu+714H7Pm8+n/5smO6ZU3WqflX1qzqKj/mltUJrheeZv3xLbFtTVVlKZUUJpSVxQuEIiJDNZulPDtPTM0BPTxIjAqD+/DM1xjcj731sL/VxfYi2NGIM5uD6pGnCKBbMm8gxR01j9qxJTBhbT3l5OdoJg3YAG/AAH0weL5Omp7efHa17WfPBNt546yNWv7eVzs7eA2u1LI2IYIz8/6EAy9L4/sHdnj61US44azbnnHEkkw4bD76iu7WbTZva2bh5N627O2nf20f/YBrXdVEiOKEwVeVx6keVM2FsNTMPG8NhM8dQ3FgO+TzvvLeDR59Yw/Lfr6GrqzdQhFYI/NOKUP+MqYsIIoCyOXPZdPnKVfM49tixSMrl5ddb+f0fN/Hmmha2702S90Y0BoQAB8gDAkSAbGAIFO4rCsP0cZV88thJfPrUWcw6qgnfEx59ehN3P/AmGzbuKFiEwhiQf9A11D+26wrfF0Bx5smHye3Xz2PaYWVsfa+D+/9jA8tfbaGjLxcIm7AgHsKKh9GOBZbCUZDeP8glpx1BaTzEj//jHWINpbiejxgQ18fPuJDMwKABgZljirnirJlcc8kc4g1V/O73rdz6g1fZtm3XAYvw/wFr+LsUoJRCIRiB6ZNHyb23HMUnTqhg/ZvtfPfBDfz+rQ58BZQ7WIkwOmwHJmprxAja0ihb4e5LctScJh794myUl+aah7ez4t0WnNoE4voY3wTfpRXK9fEyHjKYg6RPZZHNtWdM4uYvzKOotprb7/+IO370OtnMkLIthecL/yMvS4/oSvPVK+aKbLhEel48Wa5e2iiWhRBCqI+I01Qs1qRi0dNKRU0qEWtKqTiHV4s1pVSos4TqkFz2hU9Ict11snBOjcyeWCzJty6Uf/n8MUJdRBjtiDW1VJzDKsWaUiq6cNmTisUenxCqQgJITcKR+64/TKTlCmlecY0cNXeijKxTqY9beCv4xPLSGM/cc6LI5vPk1zfNlFElIUEhqi4i9vgi0ZNLRE0sFjWpWKzJpWJPLRMmFQl1SqgPyXGfPkZefvl2aX3vVjnhiEZBKcHScvS0CmldcZWseOkGOe7s+UJjSKhFGB8Te2qpWNPLRU0NFGE1FYs9Ni6UOwLIomnF0vLECSLbLpfrrzxKQAVR6ePSgl0QftKYMmlefpLkXl0iVy6qFUAoscRpjIoeExc1rkjU+CJRk4rFnlYmjIkK1baMPWGK3PTvN8iadX+Uvduflrv/9XxJxIJdJIIQRQBJRB2566aTZO9HP5M17z8uX73zi1J/9HihXBcUUSZqYnFgEZNLxBpXJHZjVAgpKY1o+fVXx4s0nyk//84JYtuO8DcqQf0tYDdrUrm8dNcRpJNDnPetjbzXOoRVFwFbYZQGSwdwrhWWY+H1DjNp8lj+7YZzOXbG4Wzf0seTT77AY0+9SFcyAMeSxgo+ffZJ4Hs88fRLpPYOQB6qS0JceOZizjnnFMZNLubVtWu45Z6nadvViZ0I4wOYwj7bCivv4fbnYMDjhlPK+fdbZ/CHVS7nfn0NmZyrtIJ/KFKO+PzMCaXS9dQx8uFPZsn4irAQQpzRUdHjE6IO3fmmhNiTEkJ1SK763AkyuOMOeeSui2TauCopBDshosSpcKSmqVr+8OS/yTe/concdtPFsvzRm6V4dIk4VSEhrg7cP7OpRn734wtl4KOvy9mXzRNqQmJPKhY1ISF6YvBTjU+INb5IrJqwAHLxUUUirx0hf7hzjkRCtijF348JuiD8uLoErY/Ol3U/nCpjypxAgIaIqDEx0U0J0U2JA4uwmxJCbViuufYoya/7jHzq6MZAEAuxKsJij4qJ0xgXipELr1ooN3725AOC3n7j6XLO1ccL5UqccUViN8bFqokKdvD++YvHiff+5XLGBTOE+qjYUwKAVU3FoicWrtFRceoCJVwwPy7y4iz5zc3TRCn99wGjUqA1FMVCrPrh4dL6wGSZUhsWolrshqiohqio0TFR44uCXZgYoL5qiMjEefUyvPJcOXFWuQDiVIfFqo+JGh0TXVCUGhuXWFVYQglLrLqolDeUyzO/uFaOOHaM0BAVa1qZqCklgZ+PLRKnOhDqnOOqpfulU6RyeqWo8UVijQDuhMImjI2JHh0Tpy4igFyzsEjk+Rly68Wj5VAg/ytL/89M3xi453MTZfEk4aLvt7GmI4dTGcHXCkTAUmBbwe8KbAEZ9PnexRPYtqmdHz61h1BtBM/WSCjACOVosBTKsvCN4ONTVpbg4dsu4MnlK3lxdQt2dREGUFqDVkH+YGucmMXGTUk+MaOEuvpi3ni3EzvuYDwvWMMInCkwvmCHFWu3ZHG8PDefXcGGPdzW3Db8bUsr/jJh1H8pvG+Esxc2yGdOKuW7v+1hxbY0drkTgI8QCG5pMAatFLbS5DM5zHCOeY1hHn2jCx3XmLAFjhU8ozXigxIw+Ty+GMR3OOWYw+nv7OE3f9gGkRBeNotCEN8P0mxAHAuJh9AhxW/f6OLoCSWYgRxuLo9t24G7qsLaCkozjkaX2nz3ySSvrO7n3qtraKiMihH5q8hwQAFaKYxAZWmUe740lRVrU/z4pR50qY2xNGIplK1RlkYJWErhD2dxe4cpKSnnrLNPYPL08XQMeZiwRlTw6coJLEUZwWTzlMWrOf3Iibz10IU8cufZXHFRE83LT+ayRROoLanDpHNoI+BLAN8KRIGJKNoHPY6YN4NFy44h7ERxewbxc25gxkrADTJIsTQqrMk58NVf92Ebl9uvaEBE/VXcsw4FPiPCv31ujnxibgXn3vYh7UN5dCKEaBV8MKDEgBj8lMdhkxu596ZPcddNl3Lc7BmseHMbz7yzgyHfoEKB4Nq2cWwbbzDJ3BnHcuepNXz7pDR1lXH++OZe3l61namJHk5t3MXE8mp6QzPZuW0T4aI4Ymkk66IkKHbCWIwfM5lrLr2c6688nUnjilm/tYOBzgGsUGBxIgJKIVpjhzTd+3N4ecUN5zawemv2tpa96b92BV1AyfENJbgbr5KffXWOoBCrNiyqNhwAX0NUdENUqAsJdcXyvZuOlt6VF8mvv/cpOXrWGFEjoa4yJHpMkdjjisWaUCw0hIRSpGx8tbz9pyfk7UeulGsWJ6Q4wsHwCLJkGvKHey6SnTs2Sv2MsUIcodERq6lYnKZS0eOKhBJbALG1ksXHzJDnfnWtdK+7Tq7/wnyhPCK6ISJ6dAC6amxcdH1UdIkl8bCWD38yR97+yTz5y4igDq3pH/z2Erny7ElMXfILWgZzWHE7AL4RN/N9IuEEz944kworyxXf/4j1O5OF+lXjRB0kZOEZF9Iu2Iqmpqmcc8opXPipU4j5vcSKilj9QTOvvfkOT776OoOpIS4/8yyWLF7MiScej+QH6B5weejx5fzuuadpaWkOyuSYg6MdyHq4WReGgy38xBGjeOibs1nTmub8761B6TzYFqIVGLB8g9eZ49KF1fzqjjmc8pW1PP9ujxpJ8lTg+0JVWZy292+U5Y+u4pJbX8GqCWMCcEBZCmV8tInw8jdm0L+/j7Nvb8ZowS5zAqCyNCafhyGP2nFjWLb4k5y9bBnHzptDojiCSQ+xa3cbfXu3U19Xw6imCXzjuz9g675Blv/yfrze/fT29qCcONUN48GJkOob4NW3V/PE88/x4usr6O3YCzELbYdQnkG5gteXJxayeOnfZzFgIpz63Q+wIz5GBTikPEHSHtGcYcMvFrKnL8ei694+ILeybY3nGb5wxfHy47s/zYJjb+O9nQNYpWF8ARyNhcFLCQ9+/jDqVZJTbt+BSliBhYQstKUxmRyjKur51y99kVMWL6KusR78PMODSXKZYRAhlihhcGCAjl1bMZl+Nmxvw4TKOWPJPPr7+qmqn0SspArPczG+h+NYhIoSoB327dnLMy+/wp33/5Rde3ehw2HEN9iuwU3m0Blh9T0zeL1dc+MDm7DLHHxXDkQ3b2+Wb1zYxHdvnMuMM59nc2tKWVqhtFYYI7z/0o0ScYeZcdpPkYowSoHowsOpPCcfN5a7Ty1i3pc3MuxodLGDGYkKRtBZ4bG7vsdZS49ncHCAvLEREWzLCghN42OM4ISjxGIxPtr4Pv1DLgvmTCU1nCEaKwbLQXyDaI3WFkpb+J4LYoiGHZziBG+tfJuTrv0caZMLwqvrY3kGry9PdViz8eEjOeunbbz1wT7shINvQIvgD7pMKgvR/Nw53PHQer513wZlWwptjFBXWyqz50/m8efWYgRsWwXmoxXGGLQT5tbTarnl17sZygtWiYOxgpRR2xZ+/zBnLF7EvHrDyy+/RGZogMzQALnhAdKpHjJD/WSGB8lnhxjq72Sgt5NwOERH2zY6WtZivDxDyR6GBrpJD/WTTfWRTfWRGezFyw7hZlNkUj2sf+cNmopTXHnaMkz/MJYVJEy+pXGqwnQlPb7z6C7+18XjQFkFuk4hSqHiNts6sny4sZdPL2lCgfhGsAGOX9CEIssLq5ohGnB9WAqtwEv7fPLoWvKDSZ5+N4lVE8YnyOjQCpN3sSNxLlo0k2T3bna3DTG2oYpMeohIvLTAD4+wxQJKY1k2XZ17AItISSNtu5rR2saybWwnhG2HsS2NZTtobSNelng8yo7tm1Alec6aP56Hniwjm88F6whp/KyLVRXiwef3ctXSGuZML+GDLf1YiRDGgKU1nsAzb7Rx2y0nMrYuTuve4UABJy5oYHBHC5takxANBeCHoJQCX3HmzAhPvLEPbI2O2BiC5MQS8JJp5s+eRWM8zc7W3ezePUBb4ygc7WOS/Xi+FHIIhWc8fM8DZTHQ103PYJ4tH31Aa3s7nigcx8GyLOKRGCWxKNFIBNuyiVjCUDTGli0biIwpoaG2mmOnN/HKO2uwakrxjQ+WworbuN15nlvVyWmzEnywoR89onxLQRhef78TEqXMP7yW1r0tgQLmTUmwbv1Wsmmw4gQKMOCJoCIWo8J57tk8DMVOAIxKBWknAYt73KQaOva1s31fL63t+4hv2EAsbJMzGm1rDArPgG988q6H5/skh1K4GUN/sp3WvmGSWZdIyCERjRJ2bIqjYUpjMRIRh0TYxhjDR627SNi1DGeHOHJCBa+sUuAblA7M3ACq2OaVjYNcfVIYLIUhyFBEAVGbzW0DeL3DzJ9ZxeMvtGDHIrZMqFbcv2I3qEJGCChLYfKGirhmKJWhNWmgyAlcQ0CJgG8IxaPYpHltUxf7kllaelL0rt9KUSJMzlc4oRCeCK7n4fmGdN4l57rkcnlsX+G35nGiCb585QXc99hTtG/dRUVxEYlomEQkTCLsUBaxSKfzbO0awIpYbN3fQ0mkiGg8StZzEQqZqi9I3GZbVx7xPHTUDrJpC8QEm9nTlWPn1l3MnlgcdKtqK6IU2Vk2be8BWwUJhCoUPa5Q5EBn0sc1CkuB7/qQL1yuTzQWY93eLrqSwwzlfQYG8+wc2I9vQSbroWwLJ2QTDTmIVni+wfiGdNqjLOpQP6aSXH+aeeOr0L5LPB6lL51he+cAlYkwCqhMhBlKZhlI50i39xPSUB4bJpP3wLeJl4VJ53OBmRvFQFrIuhC1hWFPAguRQkQzsGVrO3Mml2Ar0LVlDspN09GbDZoVI2miCZBACfRnCpSXZwhhcfyscZx3yixOWzKT6ZPqeatlPy19GTqGcvT7Prm8MKWxnqlj65gzeSwN5eX0DqbpG8qQzGQxxvDZExoQ1zC/sZYt6/eyccMOVn+wl2PH1uFmDFctGEXec9nTP8SOrkH29A/Tn/NoT2Zo7U3TnnK5+qw5vHrv6Rw5uQrJ+WitURryAsl0wUsLkWJEFhTs2jNAdbFQlrDQZXEd9OSGfNBB+AMOVGNGaYbyOqjoHAtB6Nnbx2cWNvLM/afw+7s/TUhFGRwYIpP38T3BHRjmyIZy1j17E3dftRTVOQx5D3F9lAip7mE+XLuTs8ZrFhS1smH5ZZx7RhObHvwkx1e0s6xB2Ne8h/2tA2iEVC5P1vVwPUM66zLs+qT2pfj6meNYNLs4sF5LIyPADQz7DlLwf0ZKeRVUl519OcLaUBzT6IgD+UyaTN4PwG2kTFIKLIUvkMoHpa2I4BvDlo3dnH3Tn+jea1E/eTQ//sr5mP4cyvXAE3Jpl2df3UouGeLS6x9hS3MHligsQBmFtuCNzWmOqM4wo8Yl1dXDiy9toXtfP1Mq8iweNcizHwxiR23EF7QrWLaFY1koX5Csx/6OAfK6iI2t0NORwnE0yjPBxilI5QNgBEGMFMgbBRYMDOWRXJ542MI2noebzxVuBrwC4+Mo8ME3MJQv2I4viAi63KF/KENvupQqVcn5F4zjmZXbePx3zxOpK8F34YQT5rFmXRfbdu5H1YbIDwwFRU0ECIchb/jusylmbbIZlNWIFSM32EN1VLFnANxhD0JDKB3HpNIHBKMoAjmPxjGVTJk7g4d/8y6ScnEtL2ClYyEQSGVczIGmrTr4w1Lk8h5+LhcQW3nPIL7BGlHACI/sB0+4AqlcoLnAxDTGzzF+QiMtbWnWrFvFJZ87i3tvvZQ3Vq1jf383eLDgiOmseONDAIqLSzj5jHnMnDyRLdt288wrKznp0vlYeYun//AeuaE+AOoba3i3eT9FxVEuuGQRnhaWv7aWpUuO58QFs/Hx+NXyP7F1bTOzF4yGikZeW/c0C46dzIxZo9i4ZQ+rN7YDwnDWHCRAlAJVsAQfHEuRy2XJuwadGnbBeBTFnIMEugYxBhA8XwIXKACK0grywpSmOvp6OvnsDfexd/1qquvT/OSbZ+KnfAjDpFGKp55/hUmHjeOuL5xPfCCHv6+L39x3B5edvpQpoyr57W8f4OSl87BtTXVTNSueuIXRk2pID2W5+YqlNJUmuOWSM5hWlOC1J1fy+TOO5U8/uxnEYv7hTeA7nHzcLG68YiH3XDufdx45g5svngdZQ84rdIwL4RqjCryhUBzT5DNZ0jkf3ZvyEWOoKrbACOpQmgLwDAymvQOWoVTQ1p42roKOtl0MZzyu+9rPMW1rOfNYxYVnzEJHQkhyJ/sHhrntC0u4+Vs/4+HHV/DIU6/h+1upjfo8/NgqfL+HeXOa8DzDl/9lGZPnN1BeUUz5mDKefeE99ncPsGNjMz/82R94ceU6mjdtoNRJQlgz97Ba8j3t3HnPE5x11YPMO+OXDKUtvnHRNEprEvQOu8GmmUMEEgEDNcWa1HCWwYzB3p/0yWRzjK20wSs0ERTBzQK+gsG8ARHEHPz/tIYIL7+2EWXBU6/s4OcPxfiXc2u49bQ4jppJy842JGe44wdPUd04itPOaGLmuGJ0uoX1m5rZt68bf88qpo/KUzWhiomlGml/n2njEswcX8nLr7/HttYk8bIirrt2Mbg+s8a7vP7mqsDFJobYtPYDNm5pxy532NLaxbYNu5kzpYiyqM1A2hwkSgvuLX7w97hqm56BLMmMBBawtzvL4ePj4HOAUwviZ4A96byPtjQYCRKhqENDLMOmHZ1ITGPFLW66fzObVrdQp/fwo4vjvL+pg64Bj89cfjT3fX0Rb61cTzbZgerZzZaW/YgnrF35JrMaclyzbCrf+cEzDDRv5OoTa4n6Wd5c0855p8/ixR+fwbZNO3l79SZCTj+vvPERDdUJiotTrF7TjIooJG4TLotQqlLs372Hrt40nqjC5gfyKCP4nocVdZhcq9nRkcEzoAVYv2OYWQ0awlYw+GAEjEEBvggD6Swm76OsoP4eVR3HyfWys2sYIg4qbjEw7POlBzvIDafxe7fz9uY+7v/G0Xx+aZSFF/2Srbu6Of3oKnaubWZHZworZPHyqhbGjPbo72hnw7ZeWls7ObI+zxMvbmbZ0snc+63pXPftp3nprZ2cv3Qsbt9+nnurjXkTEnjJdt5YsxMVUvhDWWZNqGR8vcuv/7iD4f5sMEckhehlTJC65wwNFSEayxVrW/IHaHH15pYsEyqE2qoI4poAB/wAD4zrE3bCfPKIJhK2jc74HNYQZ6C7h3S/j3aCetwus3l1U45fvTZMX1+agZzm7JkZkh0dXHruLL7xxROoiQ0TjfqcOKMOP+/z5rpdvP3CVu5/aicAW1p6uOuxZvr68hw3ScPALpbMr+Xq82azdGYEJ9PDvIk1nD63FDvdRdTRmGFFbVUND39mLO+9t4c7HtuDSthBFBghQAU0CpUT5jXFiags7+1wISgTIJWR2z7zyRgbO222bEsFXRcI2ve+xf3XTGPzpjY2tyQRz+KLp9Rx/DiPl9si9AxnglyboED6oNWnOmHxxOohenrTNNRGKI05/PS3zbTszZKnhO2d0DBxNGPHjKajP0RVQwXjxpfRN6B4e3uOjOPw4dYU0p+nKCK8/HYHr7y3l6EMvPheN109aVa918vSWeUcc3gjVy6sZt2GXVxxz26SAiruENIWGd9DJAjdSgQzbPjKGbXUhAb5zpMZsh7fViPJ0opbSui2qznvezuxSi3EAuMJlUUh1n6tkiseybBmR4aLTx7PtbOT/GldH49vdljXNRw0L4wgrgdDhtJojKr6GDWxKDPGl1JaWkRjXQl2KIYKlZBIJLDsEF5uCHI9lEZcwqQhN0hx2BCyNV1dKTbvSvNOc46nP+wll3HBNRBRkAuA2LagaVSIrmSevhRQZKFLgs2LoMmZANUVCpN1KbYjfPTDsbz21i4uvm8YrVC2pYLkb/nqDN+5UmhsTNDelUTHHLRt0deX497nuvnaska299ezr6Ob0+/cR1uPDxGFXRUNaCfjE48lGNVYRFVUKLJ8xEuz7qMh+lMee/YN4hnI5/+btryC0ghMroPjpkQ4cnSIF1otcuQIVYTxVABcNpDPGZq7PbAtnFob31IHUv6s8YKcxYClBJPyWba0iroKlydX5w7kfAcGCGoTWt6+vYxfrC/j9l/tCPqBqkCP9XqEbcE34HmFEbdoYbWF2Ipj4YQcaiqqqC8bxd59fSSHhxjc1wmxEEsWLeTddWsZ1ziaDc2bUAaOWbCAsuISWtt3sWlTM8rSHDlrHnW1dexobWf9mncBwamJs+iEY3n59RWosIO4PgzlD/a1Rpq1lg6KoZHwZ4IqSBuDScFr359NrdvKvJt7SOVEKUXQhtMaOlOGx1emuGR+mKpRpfjpQIPK0lgVNrmIhRe3KW5M0DC5jilTxzB/zmSWLpzLZed9ghOOnI6bzKLzwvdu/hJzpjUxnOzGqo0QKw1z5rITyUqeuoY6jAO+53HEzGmceuJxzJoxHYOPLnLY3dbKSSccQW/PbkLVYVQRjBlVx42XXcmYugYklaOqvJjLzlvIqUsWcOz8w5gxdRxj6kdRGosfbJS6BowJOIw+l0VzG5hbneKBF5KkcoIVFLiF5miQ9amfv+Hh5Pq5/vRxSFrQvgEvKIlVxEJFLTxb4bke3mCGfM8guc4esrvbyHf3ggNO1GLP7haOmzeZcRMaMeKTy+fp7+5g0dwjGB4aDL7QBj83hEWOTLIPHbLwMOwf7MXN9NKZ6iWvfMJlRcyYNJHlTz/N5aedDHmDybr0t7SRauskvb+PXF8KdyjgGQ4UPoUoJnkfKxLhhtPr+ai5g8fe8VCgRrL+QwaSwRjkG5+Kct2FMzj57i7Wrd+FVRHGFyn00II8ANcDVw6M+Y5Ueao0TEkkTiQfEBOhogi7+7tRnqE6kmDi6DGs2dFM3g7yjDEl1fR39TOqvoodA10YDJbRTCitZGcyUEA0FKKMCJ37u5naNJ4tPR2Ia6C/4AJ2wdwtBY4GXahXpEDaduW44oL5PHCe4bq7PuRnb7hYGjVSKKpDJ0MASiNanr+pimzV4Zx881t4KoOErQM0gfh+8JhjUWjbohwLbVn4OR+Gcn/WeFeJKJJ3IeVBDijXEHYCxqnfDQRIA5U2KAPaDoQrdiBqQ86FIQ9CGlIGKkOB4GIK/EWBvfIFJGjUoIKJdT+ZpbGujtV3zeWjd1dx+g8GSLtGwSG0x5/PBgVWsGR6mN99cxoPrKvl699/AafSwYjCz7lMmzaRRLyIzt4+QqEQ4+rr2NPTRdQK0T3Qx9i6elatfpd4WTFlRSXsaWtj1uGHY2tNNp+jdzBJznWJOiFqKivpHexn1oTJrN64gXGjG1izZRN4hobqWnZ3tNNQV8f4uno6B/oQIGaHGcwMU1pSQn8qSchxiEei4AvdfX107N+P0gqd9TE5iyfvPIkjI+s4+/v7eKfFRWuUMf+XCZGggaDUy5tz3Lt8FzefEubyixbj9rjYOqiSssMZ0sNpLBSWJ3R27GM4NcTuzr2YvA+5ICwZ3y/MOIGbzbG/s5sSJ0pptIjakgqKIhHKQhFsH4pDYcKOTZkdIeKE8X2Do02QX+Q9OvZ2EtchYlaIrmQfvjE4HsR1iBInBq5Pke0cEMYyBi/p8a3PL2ZxXRu3/8de3mnxsP5C+P9iSEpJ2Nay/MZxYt6/RpYumR9Mq1SFhSKCq1QHVwlCjSOMCgsVtlCEqNqIWDURCddGRdWGg/sqbCGBUGqJqnCC30MIpeHCXIEjRBFdExZdE5FITUTUqGjwXLkWygrfVxMKrkor+H+pCt4rrMkpjNJedP5xknp2kdx9TlhsyxKtDpJe/+2gZCE3kIq4zf/+WiMLFs5n2b82s3Llh4SqwngiiK1QKqgYzQjxMPLy/D8bcTlAtATcNIgiokJcdu6RNNSU8oP7XyPppoP8Iu0dXJVdaMBoDbY+yFNYQXg+IICRkcBCfl+WZSfN4zefK+O5p1bypcd9klkPpYJ66G+eFB1RQkOpwyPXFnH4MfO58Me9vPLKGpyqEJ4qNFAV2EpjWRaWYxd+1zi2xtEax7IJOQ5OSBOLhBlIDdPf1cdFp8xlYk2Y4UyWnLH5+dNr8cNR6ivLyGRyuEbIG5+c65LPubiej+cZfN9g8PHEBF2qoGrB9gxuV56Tl8zhkc9V89oLK7n+MY/OlItWB8PefzsmxyEsstZ8O5kxt63YZJga3cWXzh5Hu4xmw9pWrAhBkaEgGrKJ2CFi4Qil0SjliSg1JVHqSmOMKYszoSLO5OoYsxvj2J5HTbHmioUlrFjdRltbD0umBdsjeYelM6uoiNhUxaOURmyKQjbRSIiQ42ApG611MKQmPp4fVK467+P1uFxwznH8/DNVvPLsa3zldy6dKe+/FP5vmxoN0mupToTkwQsd6fnd0XLLl5YJ4bAQR+xREaE6JFQ7QrkV+GMCIVbwcevPZ4GwERRyzJSQ3HV5tfzw8ko5ZXY0eC/0F/dahYHqOEIxQoUV+H61I9SGxa6LBr5vWfL1Ly4Td+VZ8vCVZVIZC2aJCmv/5w9MaBUQqkURhxsW23zhwsNY0T2RL971Bvv3tGPXhJGCS6A1iCk0KNSBbsyIn0ogP16Py8w6qC3WvLzFx65yMEqjlQ7yixEfLPj8ATrOAuUKyg92vaK2hvtu+QRnTU3y/Qfe4Y5nBki75gCF+bGdGBlRglIWF8wL8+3LxiH1c7jxl7v4/QvvgOPhlEWDfGQkSRkhGA9FH1Wg3H1BskECo4qsICAXgA3fBKA3Qs+PtLa0Qns+XjIHOc1pJy/gJ9fPJNyzgRt+tIHfvDMcFD9/o/D/wJGZApaL4vDGCLd+upQln5zDczvKue3n77Ft01ZIgB2PIKIwBDt2IM0cyT91gOiqED1kpHqjwEeO9LMLta0uHILw0lkYhAlTJvKda+ZywZE+L778ITc+tItN+/IjX6P+nvNT6h/FBSMQdWwuPirGl88dS83k2fzyzRw/evxd2lpaIQyqyMG2LQzBA4IcbFTISCl9iLUc0sDRKnAlP+8iaR9y0DhhLF88by6fXVJEX+sWvvOLZh5ZOYh3cMz375ZH/TPgOIKuDSU2Vy8q4sqzphGvn8JTa3M8/NxmVq/fDqnh4JhcTGGFnYBdVoF5j5wPVapASmgwno+fcyEjQe0QizF/9kSu+tRUzjoyTL5nFw8t38T9L/bTORSEQK3kbzb5j/XgpAKULjSRgMYSzXnHlHDp6VOZNH0y2/rjPLd6Py+81cK65jaGe/vB9Q/Z5pEc/GAjBksTryxj1pTRLDu2iVPnVzI+kWL7lm386tltPL4qSeewHDLZLkr+SRn++eOn6gAtCEBYwdGTo5y1sIGTFk6mYWwjQxKnpdNl8+4UOzoG6OxOBR0nFGUlUUZVJpjQUMK0MUVMqLaIS4o9u3bz4sptLP9TO+9sy5I/dKRfRH0cx4g/1gNmQRNGyaEHGC1g8qgQ86ZXMP/wUUybXMeo+hqKyiqxY2WgbfLZYQZ7e+loa+ejrW2sWb+XNZt72N6Zx/zlWYaPSfD/EQX82WFqHVjmf3WacyQN9f+Gs0v/rKn/P1XAX+OEKmSUCkH+k7O+CqWDMwuFSFto5gjyP7y+/wMeJuH3JM3WRQAAAABJRU5ErkJggg==">
+    <link rel="apple-touch-icon" href="data:image/png;base64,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">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button {
+            cursor: pointer;
+            user-select: none;
+        }
+        input, textarea, select {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            pointer-events: auto !important;
+        }
+        /* Hide number input spinner arrows globally across Chrome, Safari, Edge, Opera & Firefox */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            margin: 0 !important;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Main App Container -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Desktop Sidebar -->
+        <aside class="hidden md:flex md:w-64 md:flex-col bg-slate-900 text-white flex-shrink-0 transition-all duration-200">
+            <div class="flex items-center justify-between h-16 px-5 bg-slate-950/60 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/30">
+                        <i data-lucide="store" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <span id="sidebar-shop-name" class="font-bold text-base tracking-tight block leading-none">Nawab Kurta</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Shop Management</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+                <button type="button" onclick="window.location.href='index.html'" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-brand-600 text-white shadow-sm">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" onclick="window.location.href='pos.html'" id="nav-pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span>POS & Billing</span>
+                </button>
+                <button type="button" onclick="window.location.href='sales.html'" id="nav-sales" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <i data-lucide="receipt" class="w-5 h-5"></i>
+                    <span>Sales & Invoices</span>
+                </button>
+                <button type="button" onclick="window.location.href='expenses.html'" id="nav-expenses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>Expenses & P&L</span>
+                </button>
+                <button type="button" onclick="window.location.href='udhaar.html'" id="nav-udhaar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                    <span>Udhaar Ledger</span>
+                    <span id="sidebar-udhaar-badge" class="hidden ml-auto bg-amber-500 text-slate-950 text-[10px] font-bold px-1.5 py-0.5 rounded-full">!</span>
+                </button>
+                <button type="button" onclick="window.openBinModal()" id="nav-bin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 flex-shrink-0"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    <span>Recycle Bin</span>
+                    <span id="sidebar-bin-badge" class="hidden ml-auto bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- Cloud Status & Settings -->
+            <div class="p-4 m-3 rounded-xl bg-slate-800/80 border border-slate-700/70 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Firestore Collection</span>
+                    <span id="sync-badge" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Connecting...
+                    </span>
+                </div>
+                <div class="text-[11px] text-slate-300 font-mono break-all bg-slate-900/70 p-2 rounded-lg border border-slate-700/60" id="user-id-display" title="Active Firestore Collection Path">
+                    Path: /nawab_kurta/{doc}
+                </div>
+                <div class="pt-1">
+                    <button type="button" onclick="window.openCloudModal()" class="w-full py-2 px-3 bg-brand-600/30 hover:bg-brand-600/50 border border-brand-500/30 text-xs font-semibold text-brand-200 rounded-lg transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                        Cloud Setup & Backup
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden pb-16 md:pb-0">
+            
+            <!-- Top Header -->
+            <header class="h-16 bg-white border-b border-slate-200/80 px-4 md:px-8 flex items-center justify-between flex-shrink-0 z-10">
+                <div class="flex items-center gap-3">
+                    <div class="md:hidden w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 id="page-title" class="text-base md:text-xl font-bold text-slate-900">Dashboard Overview</h1>
+                            <button type="button" onclick="window.openCloudModal()" id="header-cloud-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
+                                <span id="header-cloud-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span id="header-cloud-text">Syncing /nawab_kurta...</span>
+                            </button>
+                        </div>
+                        <p id="current-date-display" class="text-xs text-slate-500 hidden sm:block"></p>
+                    </div>
+                </div>
+
+                <!-- Quick Action Header Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.location.href='pos.html'" class="inline-flex items-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs md:text-sm font-semibold rounded-xl shadow-sm transition">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>+ Quick Sale</span>
+                    </button>
+                    <button type="button" onclick="window.openBinModal()" title="Recycle Bin (Auto-deletes in 30 days)" class="relative p-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                        <span id="header-bin-badge" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <button type="button" onclick="window.openCloudModal()" title="Cloud Settings" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        <i data-lucide="cloud-cog" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Views Container -->
+            <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="tab-view space-y-6">
+                    <!-- Quick Actions & Common Dashboard Date Filter Bar -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2 flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> Date Filter:
+                                </span>
+                                <select id="dashDateFilter" onchange="window.handleDashDateFilterChange()" class="px-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="TODAY" selected>Today</option>
+                                    <option value="ALL">All Dates</option>
+                                    <option value="YESTERDAY">Yesterday</option>
+                                    <option value="LAST_7">Last 7 Days</option>
+                                    <option value="THIS_MONTH">This Month</option>
+                                    <option value="LAST_MONTH">Last Month</option>
+                                    <option value="CUSTOM">Custom Date Range</option>
+                                </select>
+                                <span id="dash-period-badge" class="text-[11px] font-semibold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full border border-brand-200/60">Showing: Today</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="window.location.href='pos.html'" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i> New POS Bill
+                                </button>
+                                <button type="button" onclick="window.location.href='expenses.html'" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Record Expense
+                                </button>
+                                <button type="button" onclick="window.location.href='udhaar.html'" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Add Udhaar Entry
+                                </button>
+                                <button type="button" onclick="window.pingCloudSync()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i> Test Cloud Ping
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Date Range Inputs for Dashboard -->
+                        <div id="dashCustomDateRow" class="hidden pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+                            <span class="font-semibold text-slate-600">Custom Range:</span>
+                            <div class="flex items-center gap-1.5">
+                                <label class="text-slate-500">From:</label>
+                                <input type="date" id="dashDateFrom" onchange="window.refreshAllViews()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <label class="text-slate-500">To:</label>
+                                <input type="date" id="dashDateTo" onchange="window.refreshAllViews()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-medium">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
+                        <!-- Total Sales -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue</span>
+                                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="kpi-revenue" class="text-xl md:text-2xl font-bold text-slate-900">₹0</div>
+                            <p id="kpi-realized-cash" class="text-[11px] text-emerald-600 font-semibold mt-1">Realized Cash/UPI: ₹0</p>
+                            <p id="kpi-sales-count" class="text-[11px] text-slate-400">0 active invoices</p>
+                        </div>
+
+                        <!-- Total Expenses -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Expenses</span>
+                                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="kpi-expenses" class="text-xl md:text-2xl font-bold text-slate-900">₹0</div>
+                            <p id="kpi-expense-count" class="text-xs text-slate-500 mt-1">0 expense entries</p>
+                        </div>
+
+                        <!-- Net Profit -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Net Cash Surplus</span>
+                                <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                    <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="kpi-profit" class="text-xl md:text-2xl font-bold text-slate-900">₹0</div>
+                            <p id="kpi-margin" class="text-xs text-slate-500 mt-1">Collected Sales - Expenses</p>
+                        </div>
+
+                        <!-- Udhaar Pending -->
+                        <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Udhaar Pending</span>
+                                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                            <div id="kpi-udhaar-pending" class="text-xl md:text-2xl font-bold text-amber-600">₹0</div>
+                            <p id="kpi-udhaar-count" class="text-xs text-slate-500 mt-1">0 pending credit accounts</p>
+                        </div>
+                    </div>
+
+                    <!-- Empty State Banner for New Shop -->
+                    <div id="empty-shop-banner" class="hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 text-white shadow-md border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Clean Slate Ready
+                            </div>
+                            <h3 class="text-lg font-bold">Welcome to Nawab Kurta ERP — Fresh Ledger Active!</h3>
+                            <p class="text-sm text-slate-300 mt-1">Create your first POS bill or log a shop expense to start tracking live shop data.</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 flex-shrink-0">
+                            <button type="button" onclick="window.location.href='pos.html'" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs md:text-sm rounded-xl transition flex items-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                Open POS
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity & Top Selling Products -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Recent Transactions Feed -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
+                            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <h2 class="font-bold text-slate-900">Recent Transactions</h2>
+                                    <p class="text-xs text-slate-500">Live feed of latest sales bills and shop expenses</p>
+                                </div>
+                                <button type="button" onclick="window.location.href='sales.html'" class="text-xs font-semibold text-brand-600 hover:text-brand-700">View All &rarr;</button>
+                            </div>
+                            <div id="recent-transactions-list" class="divide-y divide-slate-100 flex-1 max-h-[380px] overflow-y-auto p-2"></div>
+                        </div>
+
+                        <!-- Top Selling Products & Low Stock List -->
+                        <div class="space-y-6">
+                            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h2 class="font-bold text-slate-900">Top Selling Items</h2>
+                                    <span class="text-xs bg-brand-50 text-brand-700 font-semibold px-2.5 py-0.5 rounded-full">By Units</span>
+                                </div>
+                                <div id="top-selling-list" class="space-y-3"></div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+
+
+
+            </main>
+        </div>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200 flex items-center justify-around z-30 px-1">
+            <button type="button" onclick="window.location.href='index.html'" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-brand-600">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Home</span>
+            </button>
+            <button type="button" onclick="window.location.href='pos.html'" id="mnav-pos" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">POS Bill</span>
+            </button>
+            <button type="button" onclick="window.location.href='sales.html'" id="mnav-sales" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Sales</span>
+            </button>
+            <button type="button" onclick="window.location.href='expenses.html'" id="mnav-expenses" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Expenses</span>
+            </button>
+            <button type="button" onclick="window.location.href='udhaar.html'" id="mnav-udhaar" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+                <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-0.5">Udhaar</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Page-Specific Dashboard Logic -->
+    <script>
+        window.handleDashDateFilterChange = () => {
+            const val = document.getElementById('dashDateFilter')?.value || 'TODAY';
+            const row = document.getElementById('dashCustomDateRow');
+            if (row) row.classList.toggle('hidden', val !== 'CUSTOM');
+            const labelMap = {
+                TODAY: 'Showing: Today',
+                ALL: 'Showing: All Dates',
+                YESTERDAY: 'Showing: Yesterday',
+                LAST_7: 'Showing: Last 7 Days',
+                THIS_MONTH: 'Showing: This Month',
+                LAST_MONTH: 'Showing: Last Month',
+                CUSTOM: 'Showing: Custom Range'
+            };
+            const badge = document.getElementById('dash-period-badge');
+            if (badge) badge.textContent = labelMap[val] || 'Showing: Today';
+            renderDashboard();
+            window.safeIcons();
+        };
+
+        // 1. Dashboard Rendering (with Common Date Filter — Default: TODAY)
+        function renderDashboard() {
+            if (!document.getElementById('kpi-revenue')) return;
+            const { sales, expenses, udhaar } = window.state;
+            const allActiveSales = sales.filter(s => s.status !== 'Refunded');
+
+            const banner = document.getElementById('empty-shop-banner');
+            if (banner) {
+                if (allActiveSales.length === 0 && expenses.length === 0 && udhaar.length === 0) {
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            const dashFilter = document.getElementById('dashDateFilter')?.value || 'TODAY';
+            const dashFrom = document.getElementById('dashDateFrom')?.value || '';
+            const dashTo = document.getElementById('dashDateTo')?.value || '';
+
+            const activeSales = allActiveSales.filter(s =>
+                window.matchesDateRange(s.dateStr, s.timestamp, dashFilter, dashFrom, dashTo)
+            );
+            const filteredExpenses = expenses.filter(e =>
+                window.matchesDateRange(e.dateStr, e.timestamp, dashFilter, dashFrom, dashTo)
+            );
+
+            const totalRevenue = activeSales.reduce((sum, s) => sum + (Number(s.grandTotal) || 0), 0);
+            const realizedSales = activeSales.reduce((sum, s) => {
+                if (s.paymentMode === 'Udhaar') return sum;
+                if (s.paymentMode === 'Advance') {
+                    const adv = s.advancePaid !== undefined ? Number(s.advancePaid) : ((Number(s.cashAmount) || 0) + (Number(s.onlineAmount) || 0));
+                    return sum + adv;
+                }
+                return sum + (Number(s.grandTotal) || 0);
+            }, 0);
+            const totalExpenses = filteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const netProfit = realizedSales - totalExpenses;
+
+            const pendingUdhaarList = udhaar.filter(u => u.status === 'Pending' && u.type === 'Customer Receivable');
+            const pendingUdhaar = pendingUdhaarList.reduce((sum, u) => sum + (Number(u.amount) || 0), 0);
+
+            document.getElementById('kpi-revenue').textContent = formatINR(totalRevenue);
+            const realizedEl = document.getElementById('kpi-realized-cash');
+            if (realizedEl) realizedEl.textContent = `Realized Cash/UPI: ${formatINR(realizedSales)}`;
+            document.getElementById('kpi-sales-count').textContent = `${activeSales.length} active invoices`;
+            document.getElementById('kpi-expenses').textContent = formatINR(totalExpenses);
+            document.getElementById('kpi-expense-count').textContent = `${filteredExpenses.length} expense entries`;
+
+            const profitEl = document.getElementById('kpi-profit');
+            profitEl.textContent = formatINR(netProfit);
+            profitEl.className = `text-xl md:text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            const udhPendingEl = document.getElementById('kpi-udhaar-pending');
+            if (udhPendingEl) udhPendingEl.textContent = formatINR(pendingUdhaar);
+            const udhCountEl = document.getElementById('kpi-udhaar-count');
+            if (udhCountEl) udhCountEl.textContent = `${pendingUdhaarList.length} pending credit accounts`;
+
+            const combined = [
+                ...activeSales.map(s => ({
+                    type: 'SALE',
+                    title: `Sale to ${s.customerName || 'Walk-in'}`,
+                    sub: `${s.invoiceNo} • ${window.formatDisplayDate(s.dateStr, s.timestamp)} • ${window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, s.remainingAmount)}`,
+                    amount: s.grandTotal,
+                    timestamp: s.timestamp || 0
+                })),
+                ...filteredExpenses.map(e => ({
+                    type: 'EXPENSE',
+                    title: e.title,
+                    sub: `${e.category} • ${window.formatDisplayDate(e.dateStr, e.timestamp)} • ${window.formatPaymentLabel(e.method, e.cashAmount, e.onlineAmount)}`,
+                    amount: e.amount,
+                    timestamp: e.timestamp || 0
+                }))
+            ].sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
+
+            const feedEl = document.getElementById('recent-transactions-list');
+            if (combined.length === 0) {
+                feedEl.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">No transactions recorded yet.</div>`;
+            } else {
+                feedEl.innerHTML = combined.map(tx => `
+                    <div class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-xl transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center ${tx.type === 'SALE' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                                <i data-lucide="${tx.type === 'SALE' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">${window.escapeHTML(tx.title)}</div>
+                                <div class="text-xs text-slate-500">${window.escapeHTML(tx.sub)}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-bold ${tx.type === 'SALE' ? 'text-emerald-600' : 'text-rose-600'}">
+                                ${tx.type === 'SALE' ? '+' : '-'} ${formatINR(tx.amount)}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const productSalesMap = {};
+            activeSales.forEach(s => {
+                let items = [];
+                try { items = typeof s.items === 'string' ? JSON.parse(s.items) : (s.items || []); } catch(e) {}
+                items.forEach(it => {
+                    if (!productSalesMap[it.name]) productSalesMap[it.name] = { qty: 0, rev: 0 };
+                    productSalesMap[it.name].qty += Number(it.qty) || 0;
+                    productSalesMap[it.name].rev += (Number(it.qty) || 0) * (Number(it.price) || 0);
+                });
+            });
+            const topSelling = Object.entries(productSalesMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 4);
+
+            const topEl = document.getElementById('top-selling-list');
+            if (topSelling.length === 0) {
+                topEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Complete sales to see top items.</p>`;
+            } else {
+                topEl.innerHTML = topSelling.map(([name, data], i) => `
+                    <div class="flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-2.5 truncate">
+                            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">${i + 1}</span>
+                            <span class="font-medium text-slate-800 truncate">${window.escapeHTML(name)}</span>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <span class="text-xs font-bold text-slate-900">${data.qty} sold</span>
+                            <span class="text-[11px] text-slate-400 block">${formatINR(data.rev)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+        }
+
+        window.onPageRefresh = () => {
+            renderDashboard();
+        };
+    </script>
+    <script type="module" src="shared.js"></script>
+</body>
+</html>
