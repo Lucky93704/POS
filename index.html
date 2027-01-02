@@ -275,7 +275,7 @@
                                         onfocus="window.updateScannerVisualState(true)"
                                         onblur="window.updateScannerVisualState(false)"
                                         oninput="window.handleScannerTypingPulse()"
-                                        placeholder="Ready — aim scanner at tag (or type Name|Price)..."
+                                        placeholder="Ready — aim scanner at tag (e.g. Silk Kurta 1699 or Kurta-999)..."
                                         class="w-full pl-3.5 pr-9 py-2 bg-white border border-indigo-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors">
                                     <span id="scanner-pulse-icon" class="absolute right-3 flex items-center justify-center pointer-events-none">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -613,41 +613,105 @@
 
         window.createUniqueCartId = () => 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
 
+        window.parseBarcodeInput = (rawText) => {
+            const raw = String(rawText || '').trim();
+            if (!raw) return null;
+
+            const toPrice = (s) => {
+                const n = Number(String(s || '').replace(/[^0-9.]/g, ''));
+                return isNaN(n) ? null : Math.max(0, n);
+            };
+            const cleanName = (s) => String(s || '').replace(/[\s\-/:;@=,|]+$/, '').trim();
+
+            // 1. Legacy pipe format: "Silk Kurta|1699"
+            if (raw.includes('|')) {
+                const parts = raw.split('|');
+                const name = parts.slice(0, -1).join(' ').trim();
+                const price = toPrice(parts[parts.length - 1]);
+                if (name && price !== null && /[0-9]/.test(parts[parts.length - 1])) {
+                    return { name, price };
+                }
+            }
+
+            // 2. Currency prefix before price: "Kurta ₹999", "Kurta Rs. 999", "Kurta INR 1,699" (word boundary prevents breaking words ending in "rs" like "Trousers 999")
+            let m = raw.match(/^(.+?)(?:₹|(?:^|[\s\-/:;@=,])(?:rs\.?|inr))\s*([\d,]+(?:\.\d{1,2})?)\s*$/i);
+            if (m) {
+                const name = cleanName(m[1]);
+                const price = toPrice(m[2]);
+                if (name && price !== null) return { name, price };
+            }
+
+            // 3. Explicit separator before price: "Kurta-999", "Kurta - 1,699", "Kurta/999", "Kurta:999", "Kurta@999"
+            m = raw.match(/^(.+?)\s*[-/:;@=]\s*([\d,]+(?:\.\d{1,2})?)\s*$/);
+            if (m) {
+                const name = cleanName(m[1]);
+                const price = toPrice(m[2]);
+                if (name && price !== null) return { name, price };
+            }
+
+            // 4. Comma separator (without breaking thousands like "Kurta 1,699"): "Kurta, 999" or "Kurta,999"
+            m = raw.match(/^(.*[^\d\s])\s*,\s*([\d,]+(?:\.\d{1,2})?)\s*$/);
+            if (!m) m = raw.match(/^(.+?)\s*,\s+([\d,]+(?:\.\d{1,2})?)\s*$/);
+            if (m) {
+                const name = cleanName(m[1]);
+                const price = toPrice(m[2]);
+                if (name && price !== null) return { name, price };
+            }
+
+            // 5. Simple space + trailing price: "Kurta 999", "White Cotton Kurta 40 1500", "Kurta 1,699.50"
+            m = raw.match(/^(.+?)\s+([\d,]+(?:\.\d{1,2})?)\s*$/);
+            if (m) {
+                const name = cleanName(m[1]);
+                const price = toPrice(m[2]);
+                if (name && price !== null) return { name, price };
+            }
+
+            // 6. No separator at all (letters directly followed by trailing price): "KurtaPajama999", "SilkKurta1,699", "kurta999"
+            m = raw.match(/^(.*[a-zA-Z])(\d[\d,]*(?:\.\d{1,2})?)\s*$/);
+            if (m) {
+                let name = cleanName(m[1]);
+                if (!name.includes(' ')) {
+                    name = name.replace(/([a-z])([A-Z])/g, '$1 $2');
+                }
+                const price = toPrice(m[2]);
+                if (name && price !== null) return { name, price };
+            }
+
+            return null;
+        };
+
         window.handleBarcodeScanSubmit = (e, fromCamera = false) => {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
             const inp = document.getElementById('pos-barcode-scan-input');
             const raw = (inp?.value || '').trim();
             if (!raw) return;
 
-            if (raw.includes('|')) {
-                const parts = raw.split('|');
-                const scannedName = parts.slice(0, -1).join(' ').trim();
-                const scannedPrice = Math.max(0, Number(parts[parts.length - 1].replace(/[^0-9.]/g, '')) || 0);
-
-                if (scannedName) {
-                    const normName = scannedName.toLowerCase();
-                    const existing = window.state.cart.find(item => (item.name || '').trim().toLowerCase() === normName && Number(item.price) === scannedPrice);
-                    if (existing) {
-                        existing.qty += 1;
-                    } else {
-                        window.state.cart.push({
-                            id: window.createUniqueCartId(),
-                            name: scannedName,
-                            price: scannedPrice,
-                            qty: 1
-                        });
-                    }
-                    inp.value = '';
-                    if (!fromCamera) inp.focus();
-                    window.renderCart();
-                    if (typeof window.playScanBeep === 'function') window.playScanBeep();
-                    window.flashScannerSuccess(scannedName);
-                    window.showToast(`Scanned: ${scannedName} (${formatINR(scannedPrice)})`, 'success');
-                    return;
+            const parsed = window.parseBarcodeInput(raw);
+            if (parsed && parsed.name) {
+                const scannedName = parsed.name;
+                const scannedPrice = parsed.price;
+                const normName = scannedName.toLowerCase();
+                const existing = window.state.cart.find(item => (item.name || '').trim().toLowerCase() === normName && Number(item.price) === scannedPrice);
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    window.state.cart.push({
+                        id: window.createUniqueCartId(),
+                        name: scannedName,
+                        price: scannedPrice,
+                        qty: 1
+                    });
                 }
+                inp.value = '';
+                if (!fromCamera) inp.focus();
+                window.renderCart();
+                if (typeof window.playScanBeep === 'function') window.playScanBeep();
+                window.flashScannerSuccess(scannedName);
+                window.showToast(`Scanned: ${scannedName} (${formatINR(scannedPrice)})`, 'success');
+                return;
             }
 
-            window.showToast('Invalid barcode format. Expected "Item Name|Price" (e.g. Silk Kurta|1699).', 'warning');
+            window.showToast('Invalid format. Try "Silk Kurta 1699", "Kurta-999", or "Kurta ₹999".', 'warning');
             if (!fromCamera) inp.select();
         };
 
