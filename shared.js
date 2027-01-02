@@ -1,8 +1,9 @@
 // ============================================================================
 // Nawab Kurta — Shared Core Engine (Firebase Cloud Sync, Recycle Bin, Receipt & Modals)
 // ============================================================================
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { initializeFirestore, getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+// 1. Firebase ESM imports are loaded dynamically inside bootFirebase() so offline mode never breaks the app.
+let fbApp = null;
+let fbFs = null;
 
 // 1. Inject Shared Modals (Cloud Settings, Confirm, PIN Lock, Recycle Bin)
 function injectSharedModals() {
@@ -234,7 +235,7 @@ function injectSharedModals() {
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between no-print">
                 <span class="font-semibold text-sm flex items-center gap-2">
-                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Tax Invoice / Receipt
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> <span id="rcpt-modal-title">Tax Invoice / Receipt</span>
                 </span>
                 <button type="button" onclick="window.closeReceiptModal()" class="text-slate-400 hover:text-white">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -471,6 +472,24 @@ const LOCAL_CACHE_KEY = 'nawab_kurta_live_cache_v2';
         };
 
         // Shared Date Filter Helper (Used across Sales and Udhaar)
+        window.getUdhaarCollectionsInRange = (filterType, customFrom, customTo) => {
+            let cash = 0;
+            let online = 0;
+            let count = 0;
+            (window.state.udhaar || []).forEach(u => {
+                if (u.type !== 'Customer Receivable' || !Array.isArray(u.payments)) return;
+                u.payments.forEach(p => {
+                    const amt = Number(p.amount) || 0;
+                    if (amt <= 0) return;
+                    if (!window.matchesDateRange(p.dateStr, p.timestamp, filterType, customFrom, customTo)) return;
+                    count++;
+                    if (p.mode === 'Cash') cash += amt;
+                    else online += amt;
+                });
+            });
+            return { cash, online, total: cash + online, count };
+        };
+
         window.matchesDateRange = (dateStr, timestamp, filterType, customFrom, customTo) => {
             if (!filterType || filterType === 'ALL') return true;
 
@@ -487,9 +506,11 @@ const LOCAL_CACHE_KEY = 'nawab_kurta_live_cache_v2';
             } else if (typeof dateStr === 'string' && /^\d{2}\/\d{2}\/\d{4}/.test(dateStr)) {
                 recordYMD = `${dateStr.slice(6, 10)}-${dateStr.slice(3, 5)}-${dateStr.slice(0, 2)}`;
             } else if (timestamp) {
-                recordYMD = toLocalYMD(new Date(Number(timestamp)));
+                const d = new Date(Number(timestamp));
+                if (isNaN(d.getTime())) return false;
+                recordYMD = toLocalYMD(d);
             } else {
-                return true;
+                return false;
             }
 
             const now = new Date();
@@ -553,9 +574,9 @@ window.state = {
                     window.state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
                     window.state.udhaar = Array.isArray(parsed.udhaar) ? parsed.udhaar : [];
                     window.state.bin = Array.isArray(parsed.bin) ? parsed.bin : [];
-                    if (parsed.shopName) window.state.shopName = parsed.shopName;
-                    if (parsed.shopSub) window.state.shopSub = parsed.shopSub;
-                    if (parsed.shopGst) window.state.shopGst = parsed.shopGst;
+                    if (parsed.shopName !== undefined && parsed.shopName !== '') window.state.shopName = parsed.shopName;
+                    if (parsed.shopSub !== undefined && parsed.shopSub !== '') window.state.shopSub = parsed.shopSub;
+                    if (parsed.shopGst !== undefined) window.state.shopGst = parsed.shopGst;
                 }
             } catch (e) {
                 console.warn('Cache parse warning:', e);
@@ -581,6 +602,51 @@ window.state = {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+
+        window.findLinkedSaleForUdhaar = (item) => {
+            if (!item) return null;
+            const sales = window.state.sales || [];
+            if (item.saleId || item.linkedSaleId) {
+                const byId = sales.find(s => s.id === item.saleId || s.id === item.linkedSaleId);
+                if (byId) return byId;
+            }
+            const notes = String(item.notes || '');
+            if (!notes) return null;
+            return sales.find(s => {
+                if (!s.invoiceNo) return false;
+                const escInv = String(s.invoiceNo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const re = new RegExp(`(?:^|[^A-Za-z0-9/\\-])${escInv}(?:$|[^A-Za-z0-9/\\-])`);
+                return re.test(notes);
+            }) || null;
+        };
+
+        window.findLinkedUdhaarForSale = (sale) => {
+            if (!sale) return [];
+            const udhaar = window.state.udhaar || [];
+            const escInv = sale.invoiceNo ? String(sale.invoiceNo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+            const re = escInv ? new RegExp(`(?:^|[^A-Za-z0-9/\\-])${escInv}(?:$|[^A-Za-z0-9/\\-])`) : null;
+            return udhaar.filter(u =>
+                u.saleId === sale.id ||
+                u.linkedSaleId === sale.id ||
+                (re && u.notes && re.test(String(u.notes)))
+            );
+        };
+
+        // Check if invoice numbers collided across offline devices & warn non-blockingly
+        function warnOnDuplicateInvoiceNumbers() {
+            const seen = new Map();
+            const dups = [];
+            (window.state.sales || []).forEach(s => {
+                const inv = String(s?.invoiceNo || '').trim();
+                if (!inv) return;
+                if (seen.has(inv) && seen.get(inv) !== s.id) dups.push(inv);
+                else seen.set(inv, s.id);
+            });
+            if (dups.length > 0 && !window._nkDupWarnShown) {
+                window._nkDupWarnShown = true;
+                window.showToast(`Duplicate invoice # detected (${[...new Set(dups)].slice(0, 3).join(', ')}) — review Sales & Invoices`, 'warning');
+            }
+        }
 
         window.formatINR = (amount) => {
             const num = Number(amount) || 0;
@@ -614,7 +680,9 @@ window.state = {
             const toast = document.createElement('div');
             const bgClass = type === 'error' ? 'bg-rose-600 text-white' : type === 'warning' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-white';
             toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `<span>${message}</span>`;
+            const span = document.createElement('span');
+            span.textContent = String(message ?? '');
+            toast.appendChild(span);
             container.appendChild(toast);
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
@@ -817,10 +885,10 @@ window.state = {
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <button type="button" onclick="window.restoreFromBin('${item.id}')" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold transition">
+                            <button type="button" data-id="${window.escapeHTML(item.id)}" onclick="window.restoreFromBin(this.dataset.id)" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold transition">
                                 Restore
                             </button>
-                            <button type="button" onclick="window.permanentDeleteFromBin('${item.id}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold transition">
+                            <button type="button" data-id="${window.escapeHTML(item.id)}" onclick="window.permanentDeleteFromBin(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold transition">
                                 Delete Forever
                             </button>
                         </div>
@@ -899,7 +967,10 @@ window.state = {
 
             if (titleEl) titleEl.textContent = shopName;
             if (subEl) subEl.textContent = shopSub;
-            if (gstEl) gstEl.textContent = shopGst;
+            if (gstEl) {
+                gstEl.textContent = shopGst || '';
+                gstEl.classList.toggle('hidden', !shopGst);
+            }
             if (sidebarEl) sidebarEl.textContent = shopName.split(' ').slice(0, 2).join(' ');
 
             if (forcePopulateInputs) {
@@ -936,6 +1007,27 @@ window.state = {
         };
 
 // 6. Centralized Receipt / Invoice Viewer, Thermal Printer & WhatsApp Share
+        const INVOICE_COUNTERS_KEY = 'nk_invoice_counters_v1';
+
+        window.loadInvoiceCounters = () => {
+            try {
+                const raw = localStorage.getItem(INVOICE_COUNTERS_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        };
+
+        window.saveInvoiceCounter = (prefix, seq) => {
+            try {
+                const counters = window.loadInvoiceCounters();
+                if (!counters[prefix] || seq > counters[prefix]) {
+                    counters[prefix] = seq;
+                    localStorage.setItem(INVOICE_COUNTERS_KEY, JSON.stringify(counters));
+                }
+            } catch (e) {}
+        };
+
         // GST-Compliant Sequential Financial-Year Invoice Number Generator (e.g. NK/26-27/0001)
         window.getNextInvoiceNumber = (dateStr = '') => {
             let d = new Date();
@@ -950,7 +1042,8 @@ window.state = {
             const fyLabel = `${String(fyStart).slice(-2)}-${String(fyEnd).slice(-2)}`;
             const prefix = `NK/${fyLabel}/`;
 
-            let maxSeq = 0;
+            const counters = window.loadInvoiceCounters();
+            let maxSeq = Number(counters[prefix]) || 0;
             const allSales = [
                 ...(Array.isArray(window.state.sales) ? window.state.sales : []),
                 ...(Array.isArray(window.state.bin) ? window.state.bin.filter(b => b.originalType === 'sales') : [])
@@ -964,7 +1057,9 @@ window.state = {
                 }
             });
 
-            return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
+            const nextSeq = maxSeq + 1;
+            window.saveInvoiceCounter(prefix, nextSeq);
+            return `${prefix}${String(nextSeq).padStart(4, '0')}`;
         };
 
         window.formatINR2 = (amount) => {
@@ -1048,20 +1143,30 @@ window.state = {
             document.getElementById('rcpt-shop-title').textContent = window.state.shopName;
             document.getElementById('rcpt-shop-sub').textContent = window.state.shopSub;
             const gstEl = document.getElementById('rcpt-shop-gst');
-            if (gstEl) gstEl.textContent = window.state.shopGst;
+            if (gstEl) {
+                gstEl.textContent = window.state.shopGst || '';
+                gstEl.classList.toggle('hidden', !window.state.shopGst);
+            }
             document.getElementById('rcpt-invoice-no').textContent = s.invoiceNo;
             document.getElementById('rcpt-customer').textContent = s.customerName;
             document.getElementById('rcpt-phone').textContent = s.customerPhone || '';
             document.getElementById('rcpt-date').textContent = window.formatDisplayDate(s.dateStr, s.timestamp);
             const advPaidVal = s.advancePaid !== undefined ? Number(s.advancePaid) : ((Number(s.cashAmount) || 0) + (Number(s.onlineAmount) || 0));
             const remDueVal = s.remainingAmount !== undefined ? Number(s.remainingAmount) : (s.paymentMode === 'Advance' ? Math.max(0, (Number(s.grandTotal) || 0) - advPaidVal) : 0);
-            document.getElementById('rcpt-mode').textContent = `Paid via ${window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, remDueVal)}`;
+            const isPaymentVoucher = Boolean(s.isPaymentReceipt || s.isPaymentVoucher);
+            const modalTitleEl = document.getElementById('rcpt-modal-title');
+            if (modalTitleEl) {
+                modalTitleEl.textContent = s.isPaymentVoucher ? 'Payment Voucher (Paid Out)' : s.isPaymentReceipt ? 'Payment Receipt (Udhaar Collected)' : 'Tax Invoice / Receipt';
+            }
+            document.getElementById('rcpt-mode').textContent = isPaymentVoucher
+                ? `${s.isPaymentVoucher ? 'Paid Out via' : 'Received via'} ${s.paymentMode || 'Cash'}`
+                : `Paid via ${window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, remDueVal)}`;
 
             document.getElementById('rcpt-items-body').innerHTML = items.map(it => `
                 <tr>
                     <td class="py-1.5 font-medium text-slate-800">
                         ${window.escapeHTML(it.name)}
-                        <span class="block text-[10px] text-slate-400">GST ${it.gstRate}%${it.lineDisc > 0 ? ` • Net: ${window.formatINR(Math.round(it.lineFinal))}` : ''}</span>
+                        ${isPaymentVoucher ? '' : `<span class="block text-[10px] text-slate-400">GST ${it.gstRate}%${it.lineDisc > 0 ? ` • Net: ${window.formatINR(Math.round(it.lineFinal))}` : ''}</span>`}
                     </td>
                     <td class="py-1.5 text-center">${it.qty}</td>
                     <td class="py-1.5 text-right">${window.formatINR(it.price)}</td>
@@ -1103,7 +1208,7 @@ window.state = {
 
             const gstBox = document.getElementById('rcpt-gst-box');
             if (gstBox) {
-                if (gstData.totalGst > 0) {
+                if (!isPaymentVoucher && gstData.totalGst > 0) {
                     gstBox.classList.remove('hidden');
                     document.getElementById('rcpt-taxable-val').textContent = window.formatINR2(gstData.totalTaxable);
                     document.getElementById('rcpt-cgst-val').textContent = window.formatINR2(gstData.totalCgst);
@@ -1138,10 +1243,11 @@ window.state = {
             const hasAdvance = (s.paymentMode === 'Advance' || remDueVal > 0);
             const payLabel = window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, remDueVal);
 
-            const esc = (v) => String(v ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const isPaymentVoucher = Boolean(s.isPaymentReceipt || s.isPaymentVoucher);
+            const esc = (v) => window.escapeHTML(v);
             const itemsRowsHtml = items.map(it => `
                 <tr>
-                    <td class="col-item">${esc(it.name)} <span style="font-size:0.82em;opacity:0.8;">(${it.gstRate}% GST)</span></td>
+                    <td class="col-item">${esc(it.name)} ${isPaymentVoucher ? '' : `<span style="font-size:0.82em;opacity:0.8;">(${it.gstRate}% GST)</span>`}</td>
                     <td class="col-qty">${it.qty}</td>
                     <td class="col-rate">${window.formatINR(it.price)}</td>
                     <td class="col-amt">${window.formatINR(it.price * it.qty)}</td>
@@ -1285,7 +1391,7 @@ window.state = {
                             <div class="tot-row"><span>Advance Paid</span><span>${window.formatINR(advPaidVal)}</span></div>
                             <div class="tot-row" style="font-weight:800;"><span>Balance Due</span><span>${window.formatINR(remDueVal)}</span></div>
                         ` : ''}
-                        ${gstData.totalGst > 0 ? `
+                        ${!isPaymentVoucher && gstData.totalGst > 0 ? `
                             <div class="sep"></div>
                             <div style="font-size:0.88em;font-weight:700;margin-bottom:2px;">GST Summary (Incl. in Total)</div>
                             <div class="tot-row"><span>Taxable Value</span><span>${window.formatINR2(gstData.totalTaxable)}</span></div>
@@ -1315,18 +1421,44 @@ window.state = {
             if (!s) return;
             let items = [];
             try { items = typeof s.items === 'string' ? JSON.parse(s.items) : (s.items || []); } catch(e) {}
-            const lines = items.map(i => `• ${i.name} (x${i.qty}) - ₹${i.price * i.qty}`).join('%0A');
+            const itemLines = items.map(i => `• ${i.name} (x${i.qty}) - ₹${Number(i.price) * Number(i.qty)}`).join('\n');
             const advPaidW = s.advancePaid !== undefined ? Number(s.advancePaid) : ((Number(s.cashAmount) || 0) + (Number(s.onlineAmount) || 0));
             const remDueW = s.remainingAmount !== undefined ? Number(s.remainingAmount) : (s.paymentMode === 'Advance' ? Math.max(0, (Number(s.grandTotal) || 0) - advPaidW) : 0);
-            const advLine = (s.paymentMode === 'Advance' || remDueW > 0)
-                ? `%0A*Advance Paid: ₹${advPaidW}*%0A*Remaining Balance Due: ₹${remDueW}*`
-                : '';
-            const exchLine = Number(s.exchangeCredit) > 0
-                ? `%0A*Less Exchange Credit${s.exchangeRefInvoiceNo ? ' (' + s.exchangeRefInvoiceNo + ')' : ''}: -₹${s.exchangeCredit}*${Number(s.exchangeBalanceDue) > 0 ? '%0A*Balance / Store Credit: ₹' + s.exchangeBalanceDue + '*' : ''}`
-                : '';
-            const text = `*${window.state.shopName}*%0AInvoice: ${s.invoiceNo}%0ADate: ${window.formatDisplayDate(s.dateStr, s.timestamp)}%0ACustomer: ${s.customerName}%0A----------------%0A${lines}%0A----------------%0A${exchLine ? 'Subtotal: ₹' + s.subtotal + exchLine + '%0A' : ''}*Net Total: ₹${s.grandTotal}* (${window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, remDueW)})${advLine}%0AThank you for shopping with us!`;
+            const discVal = Number(s.discountAmount) || 0;
+            const exchCredit = Number(s.exchangeCredit) || 0;
+            const isPayReceipt = Boolean(s.isPaymentReceipt || s.isPaymentVoucher);
+
+            const parts = [
+                `*${window.state.shopName}*`,
+                `${isPayReceipt ? (s.isPaymentVoucher ? 'Payment Voucher' : 'Payment Receipt') : 'Invoice'}: ${s.invoiceNo}`,
+                `Date: ${window.formatDisplayDate(s.dateStr, s.timestamp)}`,
+                `${s.isPaymentVoucher ? 'Paid To' : 'Customer'}: ${s.customerName}`,
+                `----------------`,
+                itemLines,
+                `----------------`
+            ];
+            if (discVal > 0 || exchCredit > 0) {
+                parts.push(`Subtotal: ₹${s.subtotal}`);
+            }
+            if (discVal > 0) {
+                parts.push(`Discount: -₹${discVal}`);
+            }
+            if (exchCredit > 0) {
+                parts.push(`*Less Exchange Credit${s.exchangeRefInvoiceNo ? ' (' + s.exchangeRefInvoiceNo + ')' : ''}: -₹${exchCredit}*`);
+                if (Number(s.exchangeBalanceDue) > 0) {
+                    parts.push(`*Balance / Store Credit: ₹${s.exchangeBalanceDue}*`);
+                }
+            }
+            parts.push(`*${isPayReceipt ? 'Amount Paid' : 'Net Total'}: ₹${s.grandTotal}* (${isPayReceipt ? (s.paymentMode || 'Cash') : window.formatPaymentLabel(s.paymentMode, s.cashAmount, s.onlineAmount, remDueW)})`);
+            if (!isPayReceipt && (s.paymentMode === 'Advance' || remDueW > 0)) {
+                parts.push(`*Advance Paid: ₹${advPaidW}*`);
+                parts.push(`*Remaining Balance Due: ₹${remDueW}*`);
+            }
+            parts.push(`Thank you for shopping with us!`);
+
+            const encodedText = encodeURIComponent(parts.join('\n'));
             const digits = (s.customerPhone || '').replace(/\D/g, '');
-            const url = digits.length >= 10 ? `https://wa.me/91${digits.slice(-10)}?text=${text}` : `https://wa.me/?text=${text}`;
+            const url = digits.length >= 10 ? `https://wa.me/91${digits.slice(-10)}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
             window.open(url, '_blank');
         };
 
@@ -1351,7 +1483,7 @@ window.state = {
 
             const name = (nameEl?.value || '').trim() || 'NAWAB KURTA';
             const sub = (subEl?.value || '').trim() || 'Shaheen Bagh, New Delhi • Ph: +91 98765 43210';
-            const gst = (gstEl?.value || '').trim() || 'GSTIN: 07AABCN1234F1Z5';
+            const gst = (gstEl?.value || '').trim();
 
             window.state.shopName = name;
             window.state.shopSub = sub;
@@ -1384,8 +1516,11 @@ window.state = {
                     } else {
                         window.state.sales = [];
                         window.state.udhaar = [];
+                        window.state.bin = [];
                         window.state.cart = [];
                         localStorage.removeItem(LOCAL_CACHE_KEY);
+                        localStorage.setItem(LAST_WIPE_KEY, String(Date.now()));
+                        localStorage.setItem(PENDING_WIPE_KEY, String(Date.now()));
                         window.refreshAllViews();
                         window.showToast('All local shop data wiped clean!');
                     }
@@ -1419,49 +1554,71 @@ window.state = {
             try {
                 const text = await file.text();
                 const data = JSON.parse(text);
+                const nowIso = new Date().toISOString();
+                const batchItems = [];
+
                 if (Array.isArray(data.sales)) {
-                    for (const s of data.sales) await window.saveDocument('sales', s);
+                    const salesMap = new Map((window.state.sales || []).map(s => [String(s.id), s]));
+                    for (const s of data.sales) {
+                        if (!s || !s.id) continue;
+                        const payload = { ...s, docType: 'sale', recordType: 'sale', updatedAt: s.updatedAt || nowIso };
+                        salesMap.set(String(payload.id), payload);
+                        batchItems.push({ id: payload.id, data: payload });
+                    }
+                    window.state.sales = Array.from(salesMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                 }
                 if (Array.isArray(data.udhaar)) {
-                    for (const u of data.udhaar) await window.saveDocument('udhaar', u);
+                    const udhMap = new Map((window.state.udhaar || []).map(u => [String(u.id), u]));
+                    for (const u of data.udhaar) {
+                        if (!u || !u.id) continue;
+                        const payload = { ...u, docType: 'udhaar', recordType: 'udhaar', updatedAt: u.updatedAt || nowIso };
+                        udhMap.set(String(payload.id), payload);
+                        batchItems.push({ id: payload.id, data: payload });
+                    }
+                    window.state.udhaar = Array.from(udhMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                 }
                 if (Array.isArray(data.bin) && data.bin.length > 0) {
-                    const existingIds = new Set((window.state.bin || []).map(b => b.id));
+                    const existingIds = new Set((window.state.bin || []).map(b => String(b.id)));
                     for (const b of data.bin) {
                         if (!b || !b.id) continue;
-                        const binDoc = { ...b, docType: 'bin', recordType: 'bin' };
-                        if (!existingIds.has(binDoc.id)) {
+                        const binDoc = { ...b, docType: 'bin', recordType: 'bin', updatedAt: b.updatedAt || nowIso };
+                        if (!existingIds.has(String(binDoc.id))) {
                             window.state.bin.push(binDoc);
-                            existingIds.add(binDoc.id);
+                            existingIds.add(String(binDoc.id));
                         }
-                        if (window.cloudWriteDoc) {
-                            await window.cloudWriteDoc(binDoc.id, binDoc);
-                        }
+                        batchItems.push({ id: binDoc.id, data: binDoc });
                     }
-                    window.saveLocalCache();
                 }
-                if (data.shopName || data.shopSub || data.shopGst) {
-                    if (data.shopName) window.state.shopName = data.shopName;
-                    if (data.shopSub) window.state.shopSub = data.shopSub;
-                    if (data.shopGst) window.state.shopGst = data.shopGst;
-                    window.saveLocalCache();
+                if (data.shopName !== undefined || data.shopSub !== undefined || data.shopGst !== undefined) {
+                    if (data.shopName !== undefined && data.shopName !== '') window.state.shopName = data.shopName;
+                    if (data.shopSub !== undefined && data.shopSub !== '') window.state.shopSub = data.shopSub;
+                    if (data.shopGst !== undefined) window.state.shopGst = data.shopGst;
                     window.applyBrandingToDOM(true);
-                    if (window.cloudWriteDoc) {
-                        await window.cloudWriteDoc('shop_settings', {
+                    batchItems.push({
+                        id: 'shop_settings',
+                        data: {
                             id: 'shop_settings',
                             docType: 'settings',
                             shopName: window.state.shopName,
                             shopSub: window.state.shopSub,
                             shopGst: window.state.shopGst,
-                            updatedAt: new Date().toISOString()
-                        });
-                    }
+                            updatedAt: nowIso
+                        },
+                        merge: true
+                    });
                 }
+
+                window.saveLocalCache();
                 window.refreshAllViews();
-                window.showToast('Backup restored and synced to /nawab_kurta!');
+                if (db && batchItems.length > 0) {
+                    await commitBatchRecords(batchItems);
+                }
+                window.showToast(`Backup restored (${batchItems.length} records) and synced to /nawab_kurta!`);
                 window.closeCloudModal();
             } catch (err) {
                 window.showToast('Failed to parse backup JSON file', 'error');
+            } finally {
+                if (event?.target) event.target.value = '';
             }
         };
 
@@ -1478,11 +1635,13 @@ window.state = {
 
         const PENDING_DELETES_KEY = 'nk_pending_cloud_deletes_v1';
         const LAST_WIPE_KEY = 'nk_last_wipe_ts_v1';
+        const PENDING_WIPE_KEY = 'nk_pending_wipe_ts_v1';
 
         const activeCollectionName = 'nawab_kurta';
         const activeFirebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
         let db = null;
         let unsubscribeSnapshot = null;
+        let snapshotSeq = 0;
 
         function getPendingDeletes() {
             try {
@@ -1561,12 +1720,12 @@ window.state = {
                 pendingDeletes.delete(strId);
                 savePendingDeletes(pendingDeletes);
             }
-            if (!db) {
+            if (!db || !fbFs) {
                 window.showToast('Saved locally (Offline Mode — will auto-sync when online)', 'warning');
                 return false;
             }
             try {
-                await setDoc(doc(db, activeCollectionName, strId), payload);
+                await fbFs.setDoc(fbFs.doc(db, activeCollectionName, strId), payload);
                 return true;
             } catch (err) {
                 console.warn('Firestore write error:', err);
@@ -1576,16 +1735,22 @@ window.state = {
             }
         };
 
-        // Remove document from Firestore with offline queue tracking so deleted items never resurrect
+        // Remove document from Firestore with offline queue tracking & tombstone broadcast so deleted items never resurrect
         window.cloudRemoveDoc = async (docId) => {
             const strId = String(docId);
             const pendingDeletes = getPendingDeletes();
             pendingDeletes.add(strId);
             savePendingDeletes(pendingDeletes);
 
-            if (!db) return false;
+            if (!db || !fbFs) return false;
             try {
-                await deleteDoc(doc(db, activeCollectionName, strId));
+                await fbFs.deleteDoc(fbFs.doc(db, activeCollectionName, strId));
+                // Broadcast tombstone so other devices with stale localStorage drop this ID instead of re-uploading it
+                await fbFs.setDoc(fbFs.doc(db, activeCollectionName, 'sync_tombstones'), {
+                    id: 'sync_tombstones',
+                    docType: 'tombstones',
+                    [strId]: Date.now()
+                }, { merge: true }).catch(() => {});
                 const updated = getPendingDeletes();
                 updated.delete(strId);
                 savePendingDeletes(updated);
@@ -1600,14 +1765,14 @@ window.state = {
 
         // Batch helper (commits up to 450 docs per Firestore writeBatch atomically)
         async function commitBatchRecords(recordsWithIds) {
-            if (!db || recordsWithIds.length === 0) return 0;
+            if (!db || !fbFs || recordsWithIds.length === 0) return 0;
             const CHUNK_SIZE = 450;
             let totalCommitted = 0;
             for (let i = 0; i < recordsWithIds.length; i += CHUNK_SIZE) {
                 const chunk = recordsWithIds.slice(i, i + CHUNK_SIZE);
-                const batch = writeBatch(db);
+                const batch = fbFs.writeBatch(db);
                 chunk.forEach(({ id, data, merge }) => {
-                    const ref = doc(db, activeCollectionName, String(id));
+                    const ref = fbFs.doc(db, activeCollectionName, String(id));
                     if (merge) batch.set(ref, data, { merge: true });
                     else batch.set(ref, data);
                 });
@@ -1655,13 +1820,13 @@ window.state = {
         };
 
         window.pingCloudSync = async () => {
-            if (!db) {
+            if (!db || !fbFs) {
                 window.showToast('Firestore not connected yet', 'error');
                 return;
             }
             try {
                 const nowIso = new Date().toISOString();
-                await setDoc(doc(db, activeCollectionName, 'shop_settings'), {
+                await fbFs.setDoc(fbFs.doc(db, activeCollectionName, 'shop_settings'), {
                     id: 'shop_settings',
                     docType: 'settings',
                     shopName: window.state.shopName,
@@ -1680,6 +1845,28 @@ window.state = {
             }
         };
 
+        async function flushCloudWipe(wipeTs) {
+            const snap = await fbFs.getDocs(fbFs.collection(db, activeCollectionName));
+            const docsToDelete = snap.docs.map(d => d.id).filter(id => id !== 'shop_settings');
+            const CHUNK_SIZE = 450;
+            for (let i = 0; i < docsToDelete.length; i += CHUNK_SIZE) {
+                const batch = fbFs.writeBatch(db);
+                docsToDelete.slice(i, i + CHUNK_SIZE).forEach(docId => {
+                    batch.delete(fbFs.doc(db, activeCollectionName, docId));
+                });
+                await batch.commit();
+            }
+            await fbFs.setDoc(fbFs.doc(db, activeCollectionName, 'shop_settings'), {
+                id: 'shop_settings',
+                docType: 'settings',
+                shopName: window.state.shopName,
+                shopSub: window.state.shopSub,
+                shopGst: window.state.shopGst,
+                lastWipedAt: wipeTs,
+                updatedAt: new Date(wipeTs).toISOString()
+            }, { merge: true });
+        }
+
         window.executeCloudAndLocalWipe = async (notify = true) => {
             const wipeTs = Date.now();
             window.state.sales = [];
@@ -1688,44 +1875,32 @@ window.state = {
             window.state.cart = [];
             localStorage.removeItem(LOCAL_CACHE_KEY);
             localStorage.removeItem(PENDING_DELETES_KEY);
+            localStorage.removeItem(INVOICE_COUNTERS_KEY);
             localStorage.setItem(LAST_WIPE_KEY, String(wipeTs));
+            localStorage.setItem(PENDING_WIPE_KEY, String(wipeTs));
             window.refreshAllViews();
 
-            if (db) {
+            if (db && fbFs) {
                 try {
-                    const snap = await getDocs(collection(db, activeCollectionName));
-                    const docsToDelete = snap.docs.map(d => d.id).filter(id => id !== 'shop_settings');
-                    const CHUNK_SIZE = 450;
-                    for (let i = 0; i < docsToDelete.length; i += CHUNK_SIZE) {
-                        const batch = writeBatch(db);
-                        docsToDelete.slice(i, i + CHUNK_SIZE).forEach(docId => {
-                            batch.delete(doc(db, activeCollectionName, docId));
-                        });
-                        await batch.commit();
-                    }
-                    // Broadcast wipe timestamp via shop_settings so other devices clear stale localStorage instead of re-uploading
-                    await setDoc(doc(db, activeCollectionName, 'shop_settings'), {
-                        id: 'shop_settings',
-                        docType: 'settings',
-                        shopName: window.state.shopName,
-                        shopSub: window.state.shopSub,
-                        shopGst: window.state.shopGst,
-                        lastWipedAt: wipeTs,
-                        updatedAt: new Date(wipeTs).toISOString()
-                    }, { merge: true });
+                    await flushCloudWipe(wipeTs);
+                    localStorage.removeItem(PENDING_WIPE_KEY);
                 } catch (err) {
                     console.warn('Cloud wipe warning:', err);
-                    window.showToast(`Cloud wipe warning: ${err.message}`, 'warning');
+                    window.showToast(`Cloud wipe queued for reconnect: ${err.message}`, 'warning');
                 }
+            } else {
+                window.showToast('Wiped locally — will wipe Cloud when back online', 'warning');
             }
             if (notify) {
                 window.closeCloudModal();
-                window.showToast('All previous shop data wiped across all devices! Starting 100% fresh.');
+                if (db && fbFs && !localStorage.getItem(PENDING_WIPE_KEY)) {
+                    window.showToast('All previous shop data wiped across all devices! Starting 100% fresh.');
+                }
             }
         };
 
-        // Smart Bi-Directional Merge Helper: Preserves newer/offline local records & pushes them to Cloud
-        function mergeCloudAndLocalList(cloudList, localList, pendingDeletes, normalizeFn = null, docTypeTag = '', cloudWipedAt = 0) {
+        // Smart Bi-Directional Merge Helper: Respects cross-collection moves (e.g. moved to/from Recycle Bin) & tombstones
+        function mergeCloudAndLocalList(cloudList, localList, pendingDeletes, normalizeFn = null, docTypeTag = '', cloudWipedAt = 0, cloudDocById = null, cloudTombstones = null) {
             const mergedMap = new Map();
             const unsyncedToPush = [];
 
@@ -1751,9 +1926,22 @@ window.state = {
                 if (pendingDeletes.has(strId)) return;
 
                 const normLocal = normalizeFn ? normalizeFn(lItem) : lItem;
-                if (cloudWipedAt > 0 && getRecordTime(normLocal) <= cloudWipedAt) return;
+                const localTime = getRecordTime(normLocal);
+                if (cloudWipedAt > 0 && localTime <= cloudWipedAt) return;
+
                 if (!mergedMap.has(strId)) {
-                    // Record exists in local cache but not in cloud yet -> keep & auto-push
+                    // Check if doc exists in Cloud under a DIFFERENT collection (e.g. moved to Bin or restored on another device)
+                    if (cloudDocById && cloudDocById.has(strId)) {
+                        const cloudOther = cloudDocById.get(strId);
+                        if (getRecordTime(cloudOther) >= localTime) {
+                            return; // Drop stale local copy — respect the newer move in Cloud!
+                        }
+                    }
+                    // Check if doc was permanently deleted on another device (tombstone)
+                    if (cloudTombstones && Number(cloudTombstones[strId]) >= localTime) {
+                        return; // Drop permanently deleted record — never resurrect!
+                    }
+                    // Record genuinely exists in local cache only -> keep & auto-push
                     mergedMap.set(strId, normLocal);
                     unsyncedToPush.push({
                         id: strId,
@@ -1761,7 +1949,7 @@ window.state = {
                     });
                 } else {
                     const cItem = mergedMap.get(strId);
-                    if (getRecordTime(normLocal) > getRecordTime(cItem)) {
+                    if (localTime > getRecordTime(cItem)) {
                         mergedMap.set(strId, normLocal);
                         unsyncedToPush.push({
                             id: strId,
@@ -1777,6 +1965,16 @@ window.state = {
 
         async function bootFirebase() {
             try {
+                if (!fbApp || !fbFs) {
+                    updateSyncBadge('SYNCING', `Loading cloud SDK...`);
+                    const [appMod, fsMod] = await Promise.all([
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                    ]);
+                    fbApp = appMod;
+                    fbFs = fsMod;
+                }
+
                 if (unsubscribeSnapshot) {
                     unsubscribeSnapshot();
                     unsubscribeSnapshot = null;
@@ -1785,40 +1983,65 @@ window.state = {
                 updateSyncBadge('SYNCING', `Connecting to /${activeCollectionName}...`);
 
                 let app;
-                if (getApps().length === 0) {
-                    app = initializeApp(activeFirebaseConfig);
-                    db = initializeFirestore(app, { experimentalForceLongPolling: true });
+                if (fbApp.getApps().length === 0) {
+                    app = fbApp.initializeApp(activeFirebaseConfig);
+                    db = fbFs.initializeFirestore(app, { experimentalForceLongPolling: true });
                 } else {
-                    app = getApp();
+                    app = fbApp.getApp();
                     if (!db) {
                         try {
-                            db = initializeFirestore(app, { experimentalForceLongPolling: true });
+                            db = fbFs.initializeFirestore(app, { experimentalForceLongPolling: true });
                         } catch (initErr) {
-                            db = getFirestore(app);
+                            db = fbFs.getFirestore(app);
                         }
                     }
                 }
 
-                unsubscribeSnapshot = onSnapshot(collection(db, activeCollectionName), async (snap) => {
+                unsubscribeSnapshot = fbFs.onSnapshot(fbFs.collection(db, activeCollectionName), async (snap) => {
+                    const mySeq = ++snapshotSeq;
                     window.state.isCloudConnected = true;
                     window.state.totalCloudDocs = snap.size;
+
+                    // Flush any wipe executed while offline before merging
+                    const pendingWipeTs = Number(localStorage.getItem(PENDING_WIPE_KEY)) || 0;
+                    if (pendingWipeTs > 0) {
+                        try {
+                            await flushCloudWipe(pendingWipeTs);
+                            localStorage.removeItem(PENDING_WIPE_KEY);
+                            return; // Next snapshot will reflect the wiped collection
+                        } catch (e) {}
+                    }
 
                     const pendingDeletes = getPendingDeletes();
 
                     // Flush any queued offline deletes to Firestore first
                     if (pendingDeletes.size > 0) {
+                        const newTombstones = {};
+                        const nowTs = Date.now();
                         for (const delId of Array.from(pendingDeletes)) {
                             try {
-                                await deleteDoc(doc(db, activeCollectionName, delId));
+                                await fbFs.deleteDoc(fbFs.doc(db, activeCollectionName, delId));
+                                newTombstones[delId] = nowTs;
                                 pendingDeletes.delete(delId);
                             } catch (e) {}
+                        }
+                        if (Object.keys(newTombstones).length > 0) {
+                            await fbFs.setDoc(fbFs.doc(db, activeCollectionName, 'sync_tombstones'), {
+                                id: 'sync_tombstones',
+                                docType: 'tombstones',
+                                ...newTombstones
+                            }, { merge: true }).catch(() => {});
                         }
                         savePendingDeletes(pendingDeletes);
                     }
 
+                    if (mySeq !== snapshotSeq) return; // Ignore stale snapshot superseded by a newer one
+
                     const cloudSales = [];
                     const cloudUdhaar = [];
                     const cloudBin = [];
+                    const cloudDocById = new Map();
+                    const cloudTombstones = {};
                     let cloudWipedAt = 0;
 
                     snap.docs.forEach(docSnap => {
@@ -1829,9 +2052,9 @@ window.state = {
                         const type = data.docType || data.recordType || '';
 
                         if (id === 'shop_settings' || type === 'settings') {
-                            if (data.shopName) window.state.shopName = data.shopName;
-                            if (data.shopSub) window.state.shopSub = data.shopSub;
-                            if (data.shopGst) window.state.shopGst = data.shopGst;
+                            if (data.shopName !== undefined && data.shopName !== '') window.state.shopName = data.shopName;
+                            if (data.shopSub !== undefined && data.shopSub !== '') window.state.shopSub = data.shopSub;
+                            if (data.shopGst !== undefined) window.state.shopGst = data.shopGst;
                             if (Number(data.lastWipedAt) > cloudWipedAt) {
                                 cloudWipedAt = Number(data.lastWipedAt);
                             }
@@ -1839,7 +2062,17 @@ window.state = {
                             return;
                         }
 
+                        if (id === 'sync_tombstones' || type === 'tombstones') {
+                            Object.entries(data).forEach(([k, v]) => {
+                                if (k !== 'id' && k !== 'docType' && !isNaN(Number(v))) {
+                                    cloudTombstones[String(k)] = Number(v);
+                                }
+                            });
+                            return;
+                        }
+
                         const record = { id, ...data };
+                        cloudDocById.set(String(id), record);
                         if (type === 'bin' || Boolean(data.deletedAt)) {
                             cloudBin.push(record);
                         } else if (type === 'sale' || id.startsWith('sale_')) {
@@ -1858,30 +2091,25 @@ window.state = {
                         window.state.cart = [];
                         localStorage.removeItem(LOCAL_CACHE_KEY);
                         localStorage.removeItem(PENDING_DELETES_KEY);
+                        localStorage.removeItem(INVOICE_COUNTERS_KEY);
                         localStorage.setItem(LAST_WIPE_KEY, String(cloudWipedAt));
                     }
 
-                    // Smart merge so offline-created or newer local records are never wiped out on page load
-                    const salesMerge = mergeCloudAndLocalList(cloudSales, window.state.sales, pendingDeletes, null, 'sale', cloudWipedAt);
-                    const udhMerge = mergeCloudAndLocalList(cloudUdhaar, window.state.udhaar, pendingDeletes, null, 'udhaar', cloudWipedAt);
-                    const binMerge = mergeCloudAndLocalList(cloudBin, window.state.bin, pendingDeletes, null, 'bin', cloudWipedAt);
+                    // Smart merge across all collections + tombstones so deleted/restored/offline records stay accurate
+                    const salesMerge = mergeCloudAndLocalList(cloudSales, window.state.sales, pendingDeletes, null, 'sale', cloudWipedAt, cloudDocById, cloudTombstones);
+                    const udhMerge = mergeCloudAndLocalList(cloudUdhaar, window.state.udhaar, pendingDeletes, null, 'udhaar', cloudWipedAt, cloudDocById, cloudTombstones);
+                    const binMerge = mergeCloudAndLocalList(cloudBin, window.state.bin, pendingDeletes, null, 'bin', cloudWipedAt, cloudDocById, cloudTombstones);
 
                     window.state.sales = salesMerge.sortedList;
                     window.state.udhaar = udhMerge.sortedList;
                     window.state.bin = binMerge.sortedList;
                     window.purgeExpiredBinItems();
 
-                    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
-                        sales: window.state.sales,
-                            udhaar: window.state.udhaar,
-                        bin: window.state.bin,
-                        shopName: window.state.shopName,
-                        shopSub: window.state.shopSub,
-                        shopGst: window.state.shopGst
-                    }));
+                    window.saveLocalCache();
 
                     updateSyncBadge('CONNECTED');
                     window.refreshAllViews();
+                    warnOnDuplicateInvoiceNumbers();
 
                     // Auto-push any unsynced local records discovered during the merge
                     const allUnsynced = [
@@ -1901,8 +2129,8 @@ window.state = {
                     updateSyncBadge('ERROR', err.code || err.message);
                 });
             } catch (err) {
-                console.warn('Firebase init error:', err);
-                updateSyncBadge('ERROR', err.code || err.message);
+                console.warn('Firebase init error (continuing offline):', err);
+                updateSyncBadge('ERROR', 'Offline / Local Mode');
             }
         }
 

@@ -95,11 +95,11 @@
 
             <!-- Navigation Links -->
             <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
-                <button type="button" onclick="window.location.href='index.html'" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                <button type="button" onclick="window.location.href='dashboard.html'" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                     <span>Dashboard</span>
                 </button>
-                <button type="button" onclick="window.location.href='pos.html'" id="nav-pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
+                <button type="button" onclick="window.location.href='index.html'" id="nav-pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all">
                     <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                     <span>POS & Billing</span>
                 </button>
@@ -163,7 +163,7 @@
 
                 <!-- Quick Action Header Buttons -->
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.location.href='pos.html'" class="inline-flex items-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs md:text-sm font-semibold rounded-xl shadow-sm transition">
+                    <button type="button" onclick="window.location.href='index.html'" class="inline-flex items-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs md:text-sm font-semibold rounded-xl shadow-sm transition">
                         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
                         <span>+ Quick Sale</span>
                     </button>
@@ -278,11 +278,11 @@
 
         <!-- Mobile Bottom Navigation Bar -->
         <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200 flex items-center justify-around z-30 px-1">
-            <button type="button" onclick="window.location.href='index.html'" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+            <button type="button" onclick="window.location.href='dashboard.html'" id="mnav-dashboard" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
                 <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold mt-0.5">Home</span>
             </button>
-            <button type="button" onclick="window.location.href='pos.html'" id="mnav-pos" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
+            <button type="button" onclick="window.location.href='index.html'" id="mnav-pos" class="mnav-btn flex flex-col items-center justify-center py-1 px-2 text-slate-500">
                 <i data-lucide="shopping-cart" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold mt-0.5">POS Bill</span>
             </button>
@@ -330,7 +330,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label>
-                        <input type="number" id="udh-amount" required min="1" placeholder="2500" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm">
+                        <input type="number" id="udh-amount" required min="0.01" step="any" placeholder="2500" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm">
                     </div>
                 </div>
                 <div>
@@ -339,7 +339,7 @@
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                     <button type="button" onclick="window.closeUdhaarModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold rounded-xl shadow-sm">Save Udhaar Entry</button>
+                    <button type="submit" id="save-udhaar-btn" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold rounded-xl shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">Save Udhaar Entry</button>
                 </div>
             </form>
         </div>
@@ -362,7 +362,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Amount Received Now (₹) *</label>
-                    <input type="number" id="udh-pay-amount" required min="1" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="number" id="udh-pay-amount" required min="0.01" step="any" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -379,12 +379,12 @@
                     </div>
                 </div>
                 <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-[11px] text-indigo-900">
-                    <div class="font-semibold flex items-center gap-1"><i data-lucide="receipt" class="w-3.5 h-3.5 text-brand-600"></i> Auto-Generate Settlement Invoice</div>
-                    <p class="text-slate-500 mt-0.5">A new invoice will be created on this date for the paid amount with linked bill reference.</p>
+                    <div class="font-semibold flex items-center gap-1"><i data-lucide="receipt" class="w-3.5 h-3.5 text-brand-600"></i> Printable Payment Receipt</div>
+                    <p class="text-slate-500 mt-0.5">Logs this settlement without double-counting revenue or GST on the original sale invoice.</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="window.closeUdhaarPayModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm">Save &amp; Generate Invoice</button>
+                    <button type="submit" id="save-udhaar-pay-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">Save &amp; Print Receipt</button>
                 </div>
             </form>
         </div>
@@ -412,22 +412,36 @@
             document.getElementById('udhaar-modal').classList.add('hidden');
         };
 
+        let isSavingUdhaar = false;
+
         window.saveManualUdhaar = async (e) => {
             e.preventDefault();
-            const udhDoc = {
-                id: 'udh_' + Date.now(),
-                partyName: document.getElementById('udh-name').value.trim(),
-                phone: document.getElementById('udh-phone').value.trim(),
-                type: document.getElementById('udh-type').value,
-                amount: Number(document.getElementById('udh-amount').value) || 0,
-                notes: document.getElementById('udh-notes').value.trim() || 'Manual entry',
-                status: 'Pending',
-                dateStr: window.getLocalTodayYMD(),
-                timestamp: Date.now()
-            };
-            await window.saveDocument('udhaar', udhDoc);
-            window.closeUdhaarModal();
-            window.showToast('Udhaar entry saved!');
+            if (isSavingUdhaar) return;
+            isSavingUdhaar = true;
+            const btn = document.getElementById('save-udhaar-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const amt = Number(document.getElementById('udh-amount').value) || 0;
+                const udhDoc = {
+                    id: 'udh_' + Date.now(),
+                    partyName: document.getElementById('udh-name').value.trim(),
+                    phone: document.getElementById('udh-phone').value.trim(),
+                    type: document.getElementById('udh-type').value,
+                    originalAmount: amt,
+                    amount: amt,
+                    payments: [],
+                    notes: document.getElementById('udh-notes').value.trim() || 'Manual entry',
+                    status: 'Pending',
+                    dateStr: window.getLocalTodayYMD(),
+                    timestamp: Date.now()
+                };
+                await window.saveDocument('udhaar', udhDoc);
+                window.closeUdhaarModal();
+                window.showToast('Udhaar entry saved!');
+            } finally {
+                isSavingUdhaar = false;
+                if (btn) btn.disabled = false;
+            }
         };
 
         window.openUdhaarPayModal = (id) => {
@@ -452,8 +466,11 @@
             document.getElementById('udhaar-pay-modal').classList.add('hidden');
         };
 
+        let isSubmittingUdhaarPay = false;
+
         window.submitUdhaarPayment = async (e) => {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            if (isSubmittingUdhaarPay) return;
             const id = document.getElementById('udh-pay-id').value;
             const paidNow = Number(document.getElementById('udh-pay-amount').value) || 0;
             const payMode = document.getElementById('udh-pay-mode')?.value || 'Cash';
@@ -467,118 +484,96 @@
                 return;
             }
 
-            const remaining = Math.max(0, currentDue - paidNow);
-            const updated = {
-                ...item,
-                amount: remaining,
-                lastPaidAmount: paidNow,
-                status: remaining === 0 ? 'Settled' : 'Pending',
-                notes: `${item.notes || ''} (Paid ₹${paidNow} on ${window.formatDisplayDate(payDate)} via ${payMode})`.trim(),
-                updatedAt: new Date().toISOString()
-            };
-            await window.saveDocument('udhaar', updated);
+            isSubmittingUdhaarPay = true;
+            const btn = document.getElementById('save-udhaar-pay-btn');
+            if (btn) btn.disabled = true;
 
-            // 1. Locate original sale if linked by ID or invoice reference
-            const origSale = window.state.sales.find(s =>
-                s.id === item.saleId ||
-                s.id === item.linkedSaleId ||
-                (s.invoiceNo && item.notes && item.notes.includes(s.invoiceNo))
-            );
+            try {
+                const now = new Date();
+                const isSupplierPayable = item.type === 'Supplier Payable';
+                const remaining = Math.max(0, Number((currentDue - paidNow).toFixed(2)));
+                const prevPayments = Array.isArray(item.payments) ? item.payments : [];
+                const totalPriorPaid = prevPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+                const originalAmount = Number(item.originalAmount) || (currentDue + totalPriorPaid);
+                const receiptNo = `${isSupplierPayable ? 'PV' : 'PR'}-${now.getTime().toString().slice(-6)}`;
 
-            // 2. Prepare line items so the new invoice always has clear, valid item rows
-            let lineItems = [];
-            if (origSale && origSale.items) {
-                try {
-                    const parsed = typeof origSale.items === 'string' ? JSON.parse(origSale.items) : origSale.items;
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        const origNames = parsed.map(it => `${it.name}${it.qty > 1 ? ' x' + it.qty : ''}`).join(', ');
-                        lineItems = [{
-                            name: `${origNames} (Balance Settlement - ${origSale.invoiceNo})`,
-                            qty: 1,
-                            price: paidNow
-                        }];
-                    }
-                } catch(err) {}
-            }
+                const paymentRecord = {
+                    id: 'pay_' + now.getTime(),
+                    amount: paidNow,
+                    mode: payMode,
+                    dateStr: payDate,
+                    timestamp: now.getTime(),
+                    receiptNo
+                };
 
-            if (lineItems.length === 0) {
-                const cleanNotes = (item.notes || 'Udhaar Settlement').split(' (Paid')[0];
-                lineItems = [{
-                    name: `Balance Settlement - ${item.partyName} (${cleanNotes})`,
-                    qty: 1,
-                    price: paidNow
-                }];
-            }
+                const updated = {
+                    ...item,
+                    originalAmount,
+                    amount: remaining,
+                    lastPaidAmount: paidNow,
+                    payments: [...prevPayments, paymentRecord],
+                    status: remaining === 0 ? 'Settled' : 'Pending',
+                    notes: `${item.notes || ''} (${isSupplierPayable ? 'Paid out' : 'Received'} ₹${paidNow} on ${window.formatDisplayDate(payDate)} via ${payMode})`.trim(),
+                    updatedAt: now.toISOString()
+                };
+                await window.saveDocument('udhaar', updated);
 
-            // 3. Generate a brand-new tax invoice document on the payment date
-            const now = new Date();
-            const newInvoiceNo = (() => {
-                if (typeof window.getNextInvoiceNumber === 'function') {
-                    return window.getNextInvoiceNumber(payDate);
+                // Locate original sale via exact ID or token-boundary invoice match
+                const origSale = !isSupplierPayable ? window.findLinkedSaleForUdhaar(item) : null;
+
+                // Update linked Advance / Udhaar sale remainingAmount WITHOUT creating a fake second sale invoice (avoids double-counting Revenue & GST)
+                if (origSale && (origSale.paymentMode === 'Advance' || origSale.paymentMode === 'Udhaar')) {
+                    await window.saveDocument('sales', {
+                        ...origSale,
+                        remainingAmount: remaining,
+                        notes: `${origSale.notes || ''} (Paid ₹${paidNow} on ${window.formatDisplayDate(payDate)} -> ${receiptNo})`.trim(),
+                        updatedAt: now.toISOString()
+                    });
                 }
-                let d = new Date();
-                if (/^\d{4}-\d{2}-\d{2}/.test(payDate)) {
-                    const [y, m, day] = payDate.slice(0, 10).split('-').map(Number);
-                    if (y && m && day) d = new Date(y, m - 1, day);
-                }
-                const fyStart = (d.getMonth() + 1) >= 4 ? d.getFullYear() : d.getFullYear() - 1;
-                const prefix = `NK/${String(fyStart).slice(-2)}-${String(fyStart + 1).slice(-2)}/`;
-                let maxSeq = 0;
-                const allS = [...(window.state.sales || []), ...((window.state.bin || []).filter(b => b.originalType === 'sales'))];
-                allS.forEach(s => {
-                    const inv = String(s?.invoiceNo || '').trim();
-                    if (inv.startsWith(prefix)) {
-                        const seq = parseInt(inv.slice(prefix.length), 10);
-                        if (!isNaN(seq) && seq > maxSeq) maxSeq = seq;
-                    }
-                });
-                return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
-            })();
-            const isCash = payMode === 'Cash';
-            const isOnline = payMode === 'UPI' || payMode === 'Card';
 
-            const newSaleDoc = {
-                id: 'sale_' + (now.getTime() + 1),
-                docType: 'sale',
-                recordType: 'sale',
-                invoiceNo: newInvoiceNo,
-                parentInvoiceNo: origSale ? origSale.invoiceNo : '',
-                customerName: item.partyName || origSale?.customerName || 'Customer',
-                customerPhone: item.phone || origSale?.customerPhone || '',
-                paymentMode: payMode,
-                cashAmount: isCash ? paidNow : 0,
-                onlineAmount: isOnline ? paidNow : 0,
-                advancePaid: paidNow,
-                remainingAmount: 0,
-                subtotal: paidNow,
-                discountAmount: 0,
-                discountRaw: 0,
-                discountType: 'flat',
-                grandTotal: paidNow,
-                status: 'Completed',
-                items: JSON.stringify(lineItems),
-                notes: `Remaining balance payment for ${origSale ? origSale.invoiceNo : 'Udhaar'} (Original Bill Total: ₹${origSale?.grandTotal || (paidNow + remaining)})`,
-                dateStr: payDate,
-                timestamp: now.getTime() + 1,
-                updatedAt: now.toISOString()
-            };
-
-            await window.saveDocument('sales', newSaleDoc);
-
-            // If original sale was an Advance bill, update original sale remainingAmount to match the new remaining
-            if (origSale && origSale.paymentMode === 'Advance') {
-                await window.saveDocument('sales', {
-                    ...origSale,
+                // Show printable Payment Receipt / Voucher without adding it to window.state.sales
+                const cleanNotes = (item.notes || (isSupplierPayable ? 'Supplier / Refund Payment' : 'Udhaar Settlement')).split(' (Paid')[0].split(' (Received')[0];
+                const receiptObj = {
+                    id: paymentRecord.id,
+                    invoiceNo: receiptNo,
+                    customerName: item.partyName || origSale?.customerName || 'Party',
+                    customerPhone: item.phone || origSale?.customerPhone || '',
+                    paymentMode: payMode,
+                    cashAmount: payMode === 'Cash' ? paidNow : 0,
+                    onlineAmount: payMode !== 'Cash' ? paidNow : 0,
+                    advancePaid: paidNow,
                     remainingAmount: remaining,
-                    notes: `${origSale.notes || ''} (Paid ₹${paidNow} on ${window.formatDisplayDate(payDate)} -> ${newInvoiceNo})`.trim(),
-                    updatedAt: new Date().toISOString()
-                });
-            }
+                    subtotal: paidNow,
+                    discountAmount: 0,
+                    grandTotal: paidNow,
+                    isPaymentReceipt: !isSupplierPayable,
+                    isPaymentVoucher: isSupplierPayable,
+                    items: JSON.stringify([{
+                        name: isSupplierPayable
+                            ? `Payment Out - ${item.partyName} (${cleanNotes})`
+                            : origSale
+                                ? `Balance Payment for ${origSale.invoiceNo} (${cleanNotes})`
+                                : `Udhaar Settlement - ${item.partyName} (${cleanNotes})`,
+                        qty: 1,
+                        price: paidNow
+                    }]),
+                    dateStr: payDate,
+                    timestamp: now.getTime()
+                };
 
-            window.closeUdhaarPayModal();
-            window.showToast(`Recorded ₹${paidNow} & generated Invoice ${newInvoiceNo} on ${window.formatDisplayDate(payDate)}!`, 'success');
-            if (typeof window.viewInvoice === 'function') {
-                window.viewInvoice(newSaleDoc.id, newSaleDoc);
+                window.closeUdhaarPayModal();
+                window.showToast(
+                    isSupplierPayable
+                        ? `Recorded payout ₹${paidNow} (${receiptNo}) — not counted in sales revenue!`
+                        : `Collected ₹${paidNow} (${receiptNo}) — revenue & GST preserved without double-counting!`,
+                    'success'
+                );
+                if (typeof window.viewInvoice === 'function') {
+                    window.viewInvoice(receiptObj.id, receiptObj);
+                }
+            } finally {
+                isSubmittingUdhaarPay = false;
+                if (btn) btn.disabled = false;
             }
         };
 
@@ -587,14 +582,34 @@
             if (!item) return;
             const newStatus = item.status === 'Pending' ? 'Settled' : 'Pending';
             let restoredAmt = Number(item.amount) || 0;
+            let clearedPayments = item.payments;
             if (newStatus === 'Pending' && restoredAmt <= 0) {
-                restoredAmt = Number(item.lastPaidAmount) || 0;
+                const paidSum = Array.isArray(item.payments)
+                    ? item.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0)
+                    : 0;
+                restoredAmt = Number(item.originalAmount) || paidSum || Number(item.lastPaidAmount) || 0;
                 if (restoredAmt <= 0) {
                     window.showToast('Cannot reopen a ₹0 settled entry — add a new Udhaar entry instead.', 'warning');
                     return;
                 }
+                clearedPayments = [];
             }
-            await window.saveDocument('udhaar', { ...item, amount: restoredAmt, status: newStatus });
+            await window.saveDocument('udhaar', {
+                ...item,
+                amount: restoredAmt,
+                payments: clearedPayments,
+                status: newStatus
+            });
+            if (newStatus === 'Pending' && item.type === 'Customer Receivable') {
+                const origSale = window.findLinkedSaleForUdhaar(item);
+                if (origSale && (origSale.paymentMode === 'Advance' || origSale.paymentMode === 'Udhaar')) {
+                    await window.saveDocument('sales', {
+                        ...origSale,
+                        remainingAmount: restoredAmt,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            }
             window.showToast(newStatus === 'Pending' ? `Reopened with ${formatINR(restoredAmt)} due!` : 'Marked as Settled!');
         };
 
@@ -665,30 +680,30 @@
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="py-3 px-4">
                                 <div class="font-bold text-slate-800">${window.escapeHTML(u.partyName)}</div>
-                                <div class="text-xs text-slate-400">${u.phone || 'No phone'} • ${window.formatDisplayDate(u.dateStr, u.timestamp)}</div>
+                                <div class="text-xs text-slate-400">${window.escapeHTML(u.phone || 'No phone')} • ${window.formatDisplayDate(u.dateStr, u.timestamp)}</div>
                             </td>
                             <td class="py-3 px-4">
-                                <span class="text-xs font-semibold ${u.type === 'Customer Receivable' ? 'text-amber-700' : 'text-rose-700'} block">${u.type}</span>
+                                <span class="text-xs font-semibold ${u.type === 'Customer Receivable' ? 'text-amber-700' : 'text-rose-700'} block">${window.escapeHTML(u.type)}</span>
                                 <span class="text-xs text-slate-500">${window.escapeHTML(u.notes)}</span>
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-slate-900">${formatINR(u.amount)}</td>
                             <td class="py-3 px-4 text-right text-xs font-semibold ${isPending ? 'text-amber-700' : 'text-emerald-600'}">${isPending ? `${formatINR(u.amount)} Due` : 'Settled (₹0)'}</td>
                             <td class="py-3 px-4 text-center">
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">
-                                    ${u.status}
+                                    ${window.escapeHTML(u.status)}
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right space-x-1">
                                 ${isPending ? `
-                                    <button type="button" onclick="window.openUdhaarPayModal('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+                                    <button type="button" data-id="${window.escapeHTML(u.id)}" onclick="window.openUdhaarPayModal(this.dataset.id)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
                                         Collect / Pay
                                     </button>
                                 ` : `
-                                    <button type="button" onclick="window.settleUdhaar('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                                    <button type="button" data-id="${window.escapeHTML(u.id)}" onclick="window.settleUdhaar(this.dataset.id)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
                                         Reopen
                                     </button>
                                 `}
-                                <button type="button" onclick="window.deleteUdhaar('${u.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg align-middle">
+                                <button type="button" data-id="${window.escapeHTML(u.id)}" onclick="window.deleteUdhaar(this.dataset.id)" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg align-middle">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </td>
@@ -704,6 +719,6 @@
             window.renderUdhaarAndReports();
         };
     </script>
-    <script type="module" src="shared.js?v=20261226"></script>
+    <script type="module" src="shared.js?v=20270102"></script>
 </body>
 </html>
